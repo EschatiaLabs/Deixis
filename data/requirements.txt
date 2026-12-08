@@ -1,9 +1,9 @@
 huggingface-hub==1.2.3
-ijson==3.4.0.post0
+ijson==3.6.0
 ImageHash==4.3.2
 Pillow==12.0.0
 pyarrow==22.0.0
-pytest==9.0.1
-PyYAML==6.0.3
-tfrecord==1.14.6
+pytest==9.2.0
+PyYAML==6.0.4
+tfrecord==1.14.7
 
