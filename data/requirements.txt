@@ -1,4 +1,4 @@
-huggingface-hub==1.2.3
+huggingface-hub==2.6.0
 ijson==3.6.0
 ImageHash==4.3.2
 Pillow==13.0.0
