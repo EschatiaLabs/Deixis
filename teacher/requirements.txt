@@ -3,4 +3,4 @@ pillow==13.0.0
 huggingface_hub==2.6.0
 pytest==9.2.0
 # vLLM 0.34 imports cutlass at engine start but does not depend on it (plan/UPSTREAM-ISSUES.md T6)
-nvidia-cutlass-dsl[cu13]==4.8.0
+nvidia-cutlass-dsl[cu13]==4.9.0
