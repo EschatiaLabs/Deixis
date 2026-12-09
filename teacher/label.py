@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Label deixis-data records with a pointer model and cache token logprobs.
 
 Runs a Holo pointer model (teacher or student) with vLLM over the records of
@@ -14,9 +13,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterator, Sequence
+from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -440,7 +440,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     options = vars(args)
     no_upload = options.pop("no_upload")
     config = LabelConfig(**options)
-    from harness.eval_screenspot_pro import ensure_runtime_packages, require_supported_gpu
+    from harness.eval_screenspot_pro import (
+        ensure_runtime_packages,
+        require_supported_gpu,
+    )
 
     try:
         _torch, gpu_name = require_supported_gpu()

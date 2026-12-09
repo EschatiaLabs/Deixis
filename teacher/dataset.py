@@ -9,8 +9,9 @@ _progress.json resume manifest and a _DONE marker once a source is complete.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 import pyarrow.parquet as pq
 

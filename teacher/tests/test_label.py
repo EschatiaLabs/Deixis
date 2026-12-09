@@ -72,7 +72,8 @@ class FakeLLM:
         outputs = []
         for conversation in conversations:
             content = conversation[0]["content"]
-            color = content[0]["image_pil"].getpixel((0, 0))
+            # read a pixel so the fake fails like vLLM would if the image were not a PIL image
+            content[0]["image_pil"].getpixel((0, 0))
             instruction = content[1]["text"].split("\n")[-1]
             texts = self.answers[instruction]
             candidates = [FakeCompletion(texts[i % len(texts)]) for i in range(n)]

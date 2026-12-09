@@ -8,7 +8,8 @@ the same semantics.
 from __future__ import annotations
 
 import math
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from harness.eval_screenspot_pro import hit_test, holo_point_to_normalized
 
