@@ -33,8 +33,11 @@ def point(record: dict[str, Any]) -> tuple[float, float] | None:
         return None
     if not isinstance(value, list) or len(value) != 2:
         raise ValueError("prediction_normalized must be null or a two-number list")
-    if not all(isinstance(coordinate, (int, float)) for coordinate in value):
-        raise ValueError("prediction_normalized must contain numbers")
+    if not all(
+        isinstance(coordinate, (int, float)) and not isinstance(coordinate, bool)
+        for coordinate in value
+    ):
+        raise ValueError("prediction_normalized must be null or a two-number list")
     normalized = float(value[0]), float(value[1])
     if not all(math.isfinite(coordinate) and 0 <= coordinate <= 1 for coordinate in normalized):
         raise ValueError("prediction_normalized coordinates must be finite and in [0, 1]")

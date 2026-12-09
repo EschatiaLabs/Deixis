@@ -4,11 +4,30 @@ from pathlib import Path
 
 import pytest
 
-from parity import compare_files
+from parity import compare_files, point
 
 
 def write_jsonl(path: Path, records: list[dict]) -> None:
     path.write_text("".join(json.dumps(record) + "\n" for record in records))
+
+
+@pytest.mark.parametrize("boolean", [True, False])
+@pytest.mark.parametrize("coordinate_index", [0, 1])
+def test_point_rejects_boolean_coordinates(boolean: bool, coordinate_index: int) -> None:
+    coordinates = [0, 0]
+    coordinates[coordinate_index] = boolean
+
+    with pytest.raises(ValueError, match="two-number list"):
+        point({"prediction_normalized": coordinates})
+
+
+@pytest.mark.parametrize("coordinates", [[0, 1], [0.25, 0.75], [1, 0.5]])
+def test_point_accepts_numeric_coordinates(coordinates: list[int | float]) -> None:
+    assert point({"prediction_normalized": coordinates}) == tuple(coordinates)
+
+
+def test_point_accepts_null_prediction() -> None:
+    assert point({"prediction_normalized": None}) is None
 
 
 def test_compare_matches_ids_and_reports_delta_and_distance(tmp_path: Path) -> None:

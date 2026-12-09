@@ -94,6 +94,8 @@ python3 builds/parity.py /path/to/bf16.predictions.jsonl /path/to/quantized.pred
 delta multiplied by 100. Mean point distance is Euclidean distance in the
 harness `[0, 1]` normalized coordinate space. Items missing either point
 are counted in `excluded_point_pair_count` and omitted from that mean.
+Each `prediction_normalized` must be null or a two-number list of finite
+coordinates in `[0, 1]`; boolean coordinates are rejected.
 
 The release gate is a quantized hit rate no more than 2 percentage points
 below bf16. ONNX q4f16 must also pass the WebGPU parity sample before publish.
