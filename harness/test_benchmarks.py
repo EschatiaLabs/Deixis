@@ -159,11 +159,11 @@ def test_venusbench_loader_sample_rows(venus_examples):
 
 def test_venusbench_image_download_fills_img_size(venus_examples, monkeypatch):
     img_filename = "mobile/excel/Snipaste_2025-05-16_12-46-16.png"
-    image_path = harness.download_file(
-        f"https://huggingface.co/datasets/{harness.VENUSBENCH_DATASET_ID}"
-        f"/resolve/{harness.VENUSBENCH_REVISION}/images/{img_filename}",
-        CACHE / "venusbench_gd" / "images" / img_filename,
-    )
+    # Write a local stand-in image: the test covers the size fill, not the
+    # download, so it must not need the network.
+    image_path = CACHE / "venusbench_gd" / "images" / img_filename
+    image_path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (3840, 2160)).save(image_path)
     monkeypatch.setattr(
         "huggingface_hub.hf_hub_download", lambda **kwargs: str(image_path)
     )
