@@ -27,9 +27,10 @@ import random
 import shutil
 import statistics
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -340,11 +341,11 @@ def write_negatives(
                     erased = next(results) if group[ERASED] else ()
                     for task, (image_sha, image) in zip(group[ERASED], erased):
                         writer.add(negative_record(task, image_sha, image))
-                        sampler.add(source, task, lambda: erased_sample(webp, image, task["box"]), bbox_xyxy=task["box"])
+                        sampler.add(source, task, lambda webp=webp, image=image, task=task: erased_sample(webp, image, task["box"]), bbox_xyxy=task["box"])
                     boxes = [record["bbox_xyxy"] for record in screens[sha] if record["bbox_xyxy"]]
                     for task in group[SWAPPED]:
                         writer.add(negative_record(task, sha, webp))
-                        sampler.add(source, task, lambda: swapped_sample(webp, boxes), screen_boxes=boxes)
+                        sampler.add(source, task, lambda webp=webp, boxes=boxes: swapped_sample(webp, boxes), screen_boxes=boxes)
                     produced[ERASED] += len(group[ERASED])
                     produced[SWAPPED] += len(group[SWAPPED])
     finally:

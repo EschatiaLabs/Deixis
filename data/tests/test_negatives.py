@@ -14,7 +14,16 @@ from PIL import Image
 
 from data import negatives
 from data.hf_job import IMAGE_SCHEMA, SCHEMA
-from data.negatives import ERASED, RING, SWAPPED, box_pixels, erase_box, run, select_negatives, touches_border
+from data.negatives import (
+    ERASED,
+    RING,
+    SWAPPED,
+    box_pixels,
+    erase_box,
+    run,
+    select_negatives,
+    touches_border,
+)
 
 SIZE = (80, 60)
 INSIDE = [10.0, 10.0, 20.0, 20.0]

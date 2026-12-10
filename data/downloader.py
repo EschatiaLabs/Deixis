@@ -411,7 +411,7 @@ def _iter_archive_groups(entry: dict[str, Any], destination: Path, pattern: str)
             date, stem = group.split("/", 1)
             annotations = _group_annotations(files, date, stem, date_stems[date])
         call_with_rate_limit_retry(
-            lambda: snapshot_download(
+            lambda parts=parts, annotations=annotations, root=root: snapshot_download(
                 repo_id=entry["repo_id"],
                 repo_type="dataset",
                 revision=entry["revision"],

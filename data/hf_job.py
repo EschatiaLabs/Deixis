@@ -247,7 +247,7 @@ def run(
             sha_cap = ImageCap(max_records_per_image, key="image_sha")
             roots = iter_source_roots(source, downloads / "sources", cap, download, max_records_per_image)
 
-            def records(source=source, roots=roots, cap=cap, name=name) -> Iterable[dict[str, Any]]:
+            def records(source=source, roots=roots, cap=cap, name=name, ref_cap=ref_cap) -> Iterable[dict[str, Any]]:
                 count = 0
                 for root in roots:
                     remaining = None if cap is None else cap - count
@@ -311,7 +311,7 @@ def run(
                 )
                 shutil.rmtree(source_dir)
             report["sources"][name]["shards"] = [str(path) for path in paths]
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - per-source isolation: any failure is reported and the loop continues
             failed.append(name)
             report["sources"][name] = {"error": f"{type(exc).__name__}: {exc}"}
             print(f"FAIL {name}: {type(exc).__name__}: {exc}")
