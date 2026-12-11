@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Flow check: the built demo against the Space app with FAKE_MODEL=1 on CPU.
 
 For every game in both modes the script plays 6 moves as the person and
@@ -23,7 +22,6 @@ import time
 from pathlib import Path
 
 from playwright.sync_api import Page, sync_playwright
-
 from space_server import start
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -146,7 +144,7 @@ def wait_board(page: Page, game: str, timeout: float = 30) -> None:
         try:
             if page.evaluate(READY_JS, BOARD_SEL[game]):
                 return
-        except Exception:
+        except Exception:  # noqa: BLE001, S110  # a failed check means not ready yet; keep polling
             pass
         if not reloaded and time.time() > deadline - timeout / 2:
             reloaded = True

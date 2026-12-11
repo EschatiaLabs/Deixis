@@ -5,10 +5,9 @@ import io
 import json
 
 import pytest
-from starlette.testclient import TestClient
-
 from app import app
 from deixis_prompt import parse_task_answer
+from starlette.testclient import TestClient
 
 
 def png_data_uri() -> str:

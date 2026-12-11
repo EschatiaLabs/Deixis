@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build the Live page sample gallery from our own generated app screens.
 
 Every sample is one screen with ready requests: a click, a box, a drag where the

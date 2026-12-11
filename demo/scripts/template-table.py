@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build the per game, locale and template accuracy table for the demo.
 
 Reads the games click evals (<repo>/runs/games/*-click/out.jsonl) and the

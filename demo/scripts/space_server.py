@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Start the Space app with FAKE_MODEL=1 on a free port for browser tests."""
 
 from __future__ import annotations

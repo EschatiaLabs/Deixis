@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Export the DeixisBench games instruction templates to JSON for the demo.
 
 The templates come from bench/games/instructions.py, unchanged. The demo
@@ -22,7 +21,7 @@ OUT = DEMO / "src" / "data" / "instructions.json"
 
 sys.path.insert(0, str(DEMO.parent / "bench" / "games"))
 
-import instructions  # noqa: E402
+import instructions
 
 
 def export() -> dict[str, Any]:

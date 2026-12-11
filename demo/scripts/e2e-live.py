@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """End-to-end check of the demo against a running Space (or a local fake app).
 
 For every game x mode x model x viewport (1440x900 and 390x844) the script
@@ -54,7 +53,7 @@ import sys
 import time
 import urllib.parse
 from collections import Counter, deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from playwright.sync_api import Page, sync_playwright
@@ -371,7 +370,7 @@ class Watch:
                 complete = next(event for event in events if event["event"] == "complete")
                 self.gpu_seconds += float(json.loads(complete["data"])[0]["gpu_seconds"])
                 self.gpu_calls += 1
-            except Exception:
+            except Exception:  # noqa: BLE001, S110  # an unreadable stream is skipped; the run goes on
                 pass
         return self.gpu_seconds
 
@@ -394,7 +393,7 @@ def ready(page: Page, game: str) -> bool:
     """The bench page and its script are there, at any point of the game."""
     try:
         return bool(page.evaluate(READY_JS, ROOT_SEL[game]))
-    except Exception:
+    except Exception:  # noqa: BLE001  # any evaluate failure means not ready
         return False
 
 
@@ -402,7 +401,7 @@ def rendered(page: Page, game: str) -> bool:
     """The bench page drew its first position (only true of a fresh page)."""
     try:
         return bool(page.evaluate(RENDERED_JS, CELL_SEL[game]))
-    except Exception:
+    except Exception:  # noqa: BLE001  # any evaluate failure means not ready
         return False
 
 
@@ -433,7 +432,7 @@ def load(page: Page, watch: Watch, url: str | None) -> None:
                 watch.loaded_at = time.time()
                 page.goto(url)
             problem = mount_problem(page, watch)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001  # a failed probe is reported as a problem, not raised
             problem = str(exc).splitlines()[0]
         if problem is None:
             return
@@ -456,7 +455,7 @@ def mount_problem(page: Page, watch: Watch) -> str | None:
         try:
             if page.evaluate(MOUNTED_JS):
                 break
-        except Exception:
+        except Exception:  # noqa: BLE001, S110  # a failed check means not mounted yet; keep polling
             pass
         if time.time() >= deadline:
             return "the app did not mount"
@@ -505,7 +504,7 @@ def wait_in_frame(page: Page, game: str | None, done, watch: Watch, what: str, *
                 not_ready_since = None
                 if done():
                     return True
-        except Exception:
+        except Exception:  # noqa: BLE001  # a failed check counts as not ready
             not_ready_since = not_ready_since or time.time()
         now = time.time()
         if not_ready_since and now - not_ready_since >= BOARD_WAIT_S:
@@ -609,7 +608,7 @@ def replay_call(page: Page, watch: Watch, body: str) -> dict | None:
         if not complete:
             return None
         payload = json.loads(complete["data"])[0]
-    except Exception:
+    except Exception:  # noqa: BLE001  # any failure means no answer was read
         return None
     return {"answer": payload["answer"], "raw": payload["raw"], "latencyMs": round((time.time() - started) * 1000)}
 
@@ -820,7 +819,7 @@ def latency_stats(records: list[dict]) -> tuple[float, float]:
     if not values:
         return 0.0, 0.0
     median = statistics.median(values)
-    p95 = values[min(len(values) - 1, max(0, int(round(0.95 * (len(values) - 1)))))]
+    p95 = values[min(len(values) - 1, max(0, round(0.95 * (len(values) - 1))))]
     return median, p95
 
 
@@ -931,7 +930,7 @@ def run_live(page: Page, base: str, bench: Path, out: Path, watch: Watch, model:
         try:
             goto(page, f"{base}/#/live", watch)
             record = live_ask(page, item, bench, watch)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001  # per-item failures are recorded, the run goes on
             watch.failures.append(f"{watch.label}: {where}: {exc}")
             continue
         sent = watch.calls[-1]["model"] if watch.calls else None
@@ -967,7 +966,7 @@ def run_live(page: Page, base: str, bench: Path, out: Path, watch: Watch, model:
 def run_input_paths(page: Page, base: str, bench: Path, out: Path, watch: Watch, model: str) -> list[dict]:
     """One paste and one drop load a frame and get an answer drawn."""
     watch.label = f"live input paths/{model}"
-    png = sorted((bench / "en-light" / "screens").glob("*.png"))[0]
+    png = min((bench / "en-light" / "screens").glob("*.png"))
     results = []
     for name, script, extra in (
         ("paste", PASTE_JS, None),
@@ -996,7 +995,7 @@ def run_input_paths(page: Page, base: str, bench: Path, out: Path, watch: Watch,
                 continue
             row["ok"] = True
             page.screenshot(path=out / f"live_{model}_{name}.png", full_page=True)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001  # per-item failures are recorded, the run goes on
             watch.failures.append(f"{watch.label}: live {name}: {exc}")
     return results
 
@@ -1099,7 +1098,7 @@ def main() -> int:
     models = [MODEL_IDS.get(part, part) for part in parts(args.models)]
     rounds = args.rounds or (1 if args.budget == "small" else 3)
     units = build_units(models, parts(args.games), parts(args.viewports), parts(args.langs), rounds)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     out = ROOT / "e2e" / stamp
     out.mkdir(parents=True, exist_ok=True)
 
@@ -1155,7 +1154,7 @@ def main() -> int:
         except NetworkGiveUp as exc:
             row["network_abort"] = str(exc)
             row["records"] = row["records"] or turns_or_empty(page)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001  # per-item failures are recorded, the run goes on
             failures.append(f"{watch.label}: {exc}")
             row["records"] = row["records"] or turns_or_empty(page)
         finally:
@@ -1250,19 +1249,19 @@ def main() -> int:
                 group[key] += row[key]
         return groups
 
-    lines = ["| game | mode | model | viewport | lang | games | turns | hits | misses | hit rate | Wilson 95% | "
-             "unscored | real errors | net retries |",
+    lines = [("| game | mode | model | viewport | lang | games | turns | hits | misses | hit rate | Wilson 95% | "
+             "unscored | real errors | net retries |"),
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for key, group in pooled(("game", "mode", "model", "viewport", "lang")).items():
         misses = ", ".join(f"{count} {reason}" for reason, count in sorted(group["misses"].items())) or "0"
         lines.append(f"| {' | '.join(key)} | {group['games']} | {group['turns']} | {group['hits']} | {misses} | "
                      f"{rate_cells(group['hits'], group['turns'])} | {group['unscored']} | {group['errors']} | "
                      f"{group['net_retries']} |")
-    lines += ["", "All units (EN, TR, DE) against the click evals: the game's rate over all its families and renders, "
+    lines += ["", ("All units (EN, TR, DE) against the click evals: the game's rate over all its families and renders, "
                   "and the rate on what the demo sends (its instruction family, the same bench render, "
-                  "EN+TR+DE items), with its own Wilson interval.", "",
-              "| game | model | turns | hits | hit rate | Wilson 95% | eval, game | eval, same frame and family | "
-              "its Wilson 95% | intervals overlap |",
+                  "EN+TR+DE items), with its own Wilson interval."), "",
+              ("| game | model | turns | hits | hit rate | Wilson 95% | eval, game | eval, same frame and family | "
+              "its Wilson 95% | intervals overlap |"),
               "|---|---|---|---|---|---|---|---|---|---|"]
     english = results["units"]
     for (game, model), group in pooled(("game", "model"), english).items():
@@ -1276,8 +1275,8 @@ def main() -> int:
                      f"{f'{family[0]}/{family[1]}' if family else '-'} | "
                      f"{f'{bench[0] * 100:.1f} to {bench[1] * 100:.1f}' if bench else '-'} | {overlap} |")
     if results["live"]:
-        lines += ["", "Live page (screen models). Overlay: the answer is drawn where it points, of the answers that "
-                      "point somewhere. Correct is the harness rule and measures the model, not the page.", "",
+        lines += ["", ("Live page (screen models). Overlay: the answer is drawn where it points, of the answers that "
+                      "point somewhere. Correct is the harness rule and measures the model, not the page."), "",
                   "| model | viewport | items | answered | overlay drawn right | correct | given up on the network | real errors |",
                   "|---|---|---|---|---|---|---|---|"]
         for model in models:
@@ -1292,12 +1291,12 @@ def main() -> int:
                                                      for row in results["live_inputs"]),
                   f"live net retries: {live_net_retries}"]
     gpu = results["gpu"]
-    lines += ["", f"network retries: goto {network['goto_retries']}, reloads {network['reload_retries']} "
+    lines += ["", (f"network retries: goto {network['goto_retries']}, reloads {network['reload_retries']} "
                   f"(of {network['reloads']} made), calls {network['call_retries']}; asks given up on the network "
                   f"{network['ask_giveups']}; units not verified for the network {len(network['units_not_verified'])}; "
-                  f"console network lines {sum(console_net.values())}; real errors {len(failures)}",
-              f"endpoint seconds (sum of gpu_seconds over {gpu['answers_read']} answers read, of {gpu['calls']} "
-              f"calls made): {gpu['seconds']}"]
+                  f"console network lines {sum(console_net.values())}; real errors {len(failures)}"),
+              (f"endpoint seconds (sum of gpu_seconds over {gpu['answers_read']} answers read, of {gpu['calls']} "
+              f"calls made): {gpu['seconds']}")]
     lines += [f"- not verified: {line}" for line in network["units_not_verified"]]
     if results["stopped"]:
         lines.append(results["stopped"])
@@ -1316,7 +1315,7 @@ def main() -> int:
 def turns_or_empty(page: Page) -> list[dict]:
     try:
         return turns(page)
-    except Exception:
+    except Exception:  # noqa: BLE001  # unreadable turns are an empty list
         return []
 
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Sample recorded harness answers and prompts for the demo's parser tests.
 
 Reads the harness prediction files of one run directory (read-only), samples
@@ -58,7 +57,7 @@ def shape(answer: str) -> str:
 
 def sample(path: Path, name: str, task: str, harness: Any, count: int, rng: random.Random) -> list[dict[str, Any]]:
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    groups: "OrderedDict[str, list[dict[str, Any]]]" = OrderedDict()
+    groups: OrderedDict[str, list[dict[str, Any]]] = OrderedDict()
     for index, row in enumerate(rows):
         groups.setdefault(shape(row["raw_answer"]), []).append({"index": index, "row": row})
     buckets = list(groups.values())

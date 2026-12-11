@@ -6,6 +6,7 @@ Do not edit; rerun the sync script instead.
 
 import json
 from typing import Any
+
 PROMPT_MODES = ('plain', 'refusal')
 
 DEFAULT_PROMPT_MODE = 'plain'
@@ -89,7 +90,7 @@ def parse_box_answer(answer: str | None) -> tuple[int, int, int, int] | str | No
         if not isinstance(value, dict):
             continue
         box = value.get('box')
-        if isinstance(box, list) and len(box) == 4 and all((type(edge) is int and 0 <= edge <= 1000 for edge in box)):
+        if isinstance(box, list) and len(box) == 4 and all(type(edge) is int and 0 <= edge <= 1000 for edge in box):
             return (box[0], box[1], box[2], box[3])
         if value.get('not_found') is True:
             return NOT_FOUND

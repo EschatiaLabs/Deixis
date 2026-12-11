@@ -4,11 +4,9 @@ import contextlib
 import sys
 from types import SimpleNamespace
 
-import pytest
-
 import app
+import pytest
 from deixis_prompt import build_prompt
-
 
 SEEDS: list = []
 

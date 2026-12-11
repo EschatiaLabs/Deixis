@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Play real Deixis turns on a running demo and record every turn.
 
 For every Deixis turn the script saves the exact frame the page posted (PNG)
@@ -41,7 +40,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from playwright.sync_api import Page, sync_playwright
@@ -308,7 +307,7 @@ def open_until_ready(page: Page, url: str, ready_js: str, stats: dict, attempts:
         try:
             page.wait_for_function(ready_js, timeout=10_000)
             return
-        except Exception:
+        except Exception:  # noqa: BLE001  # a failed check means not ready; retry
             stats["reloads"] += 1
     raise RuntimeError(f"{url} never became ready")
 
@@ -330,7 +329,7 @@ def play_turns(page: Page, game: str, wanted: int, seed: int, stats: dict, frame
     the page retries a failed call once, so a turn can post two frames.
     """
     rng = random.Random(seed)
-    turns = lambda: page.evaluate(TURNS_JS)  # noqa: E731
+    turns = lambda: page.evaluate(TURNS_JS)
     before_all = len(turns())
     positions: list[dict] = []
     frames_of: list[int | None] = []
@@ -398,7 +397,7 @@ def main() -> int:
     games = [game for game in args.games.split(",") if game]
     models = [MODEL_IDS.get(part.strip(), part.strip()) for part in args.models.split(",") if part.strip()]
     width, height = (int(part) for part in args.viewport.split("x"))
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     out = args.out or ROOT / "e2e" / f"{stamp}-turns"
     (out / "frames").mkdir(parents=True, exist_ok=True)
 
@@ -439,7 +438,7 @@ def main() -> int:
                 page.on("pageerror", lambda exc: failures.append(f"page error: {exc}"))
                 frames: list[dict] = []
 
-                def on_request(request):
+                def on_request(request, frames=frames):
                     if request.method == "POST" and request.url.endswith(API):
                         body = json.loads(request.post_data)
                         png = base64.b64decode(body["data"][0]["url"].split(",", 1)[1])
@@ -461,7 +460,7 @@ def main() -> int:
 
                     page.route("**/*", block_route)
                 elif args.oracle:
-                    def oracle_route(route):
+                    def oracle_route(route, frames=frames):
                         request = route.request
                         if not is_call(request.url):
                             route.continue_()
@@ -503,7 +502,7 @@ def main() -> int:
                                 payload = forward.answer(
                                     base64.b64decode(body["data"][0]["url"].split(",", 1)[1]),
                                     body["data"][1], body["data"][3], body["data"][2])
-                            except Exception as exc:
+                            except Exception as exc:  # noqa: BLE001  # a bad forward is counted and answered as an error
                                 stats["forward_errors"] += 1
                                 payload = {"error": f"{type(exc).__name__}: {exc}"[:300]}
                             key = f"ev{len(forwarded)}"
@@ -534,11 +533,11 @@ def main() -> int:
                     frames.clear()
                     try:
                         records = play_turns(
-                            page, game, args.turns, args.seed + GAMES.index(game), stats, lambda: len(frames),
-                            lambda _page, _position: oracle.update(
+                            page, game, args.turns, args.seed + GAMES.index(game), stats, lambda frames=frames: len(frames),
+                            lambda _page, _position, page=page: oracle.update(
                                 boxes=page.evaluate(GEOMETRY_JS, {"point": [0, 0], "framed": True})["boxes"]),
                         )
-                    except Exception as exc:
+                    except Exception as exc:  # noqa: BLE001  # per-game failures are recorded, the run goes on
                         failures.append(f"{game}/{model}: {exc}")
                         continue
                     if not records:
@@ -681,7 +680,7 @@ def main() -> int:
     table = "\n".join(lines)
     (out / "table.md").write_text(table + "\n", encoding="utf-8")
     print(table)
-    cell = lambda value: str(value).replace("|", "/").replace("\n", " ")  # noqa: E731
+    cell = lambda value: str(value).replace("|", "/").replace("\n", " ")
     per_turn = ["| game | model | turn | instruction | raw answer | element at point | engine move | page verdict | why | s |",
                 "|---|---|---|---|---|---|---|---|---|---|"]
     for row in rows:

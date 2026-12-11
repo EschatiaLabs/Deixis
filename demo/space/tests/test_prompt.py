@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from deixis_prompt import build_prompt, parse_task_answer
 
 FIXTURES = Path(__file__).resolve().parent.parent.parent / "fixtures"

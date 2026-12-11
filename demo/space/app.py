@@ -20,7 +20,7 @@ FAKE_MODEL=1 replaces the models with recorded answers (fake_answers.json) so
 the whole app runs on CPU for tests. FAKE_FAIL=1 makes the endpoint fail.
 """
 
-from __future__ import annotations
+from __future__ import annotations  # noqa: I001  # import order is load-bearing: spaces patches gradio/torch at import
 
 import itertools
 import json
@@ -277,7 +277,7 @@ def _warm_all() -> None:
     for name in MODELS:
         try:
             warm_model(name)
-        except Exception as error:  # a failed warm-up leaves the model cold; the first real call warms it
+        except Exception as error:  # noqa: BLE001  # a failed warm-up leaves the model cold; the first real call warms it
             print(f"warm-up of {name} failed: {error}", flush=True)
 
 

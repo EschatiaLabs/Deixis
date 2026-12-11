@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Take Playwright screenshots of the built demo against the Space app.
 
 Starts the Space app with FAKE_MODEL=1 (recorded answers, CPU), drives every
@@ -30,7 +29,6 @@ import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-
 from space_server import start
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -136,7 +134,7 @@ def wait_ready(page, ready_sel: str) -> None:
         try:
             if page.evaluate(READY_JS, ready_sel):
                 return
-        except Exception:
+        except Exception:  # noqa: BLE001, S110  # a failed check means not rendered yet; keep polling
             pass
         if time.time() > deadline:
             raise RuntimeError("the board never rendered")
@@ -264,7 +262,7 @@ def main() -> int:
         try:
             page.get_by_text(text, exact=False).first.wait_for(timeout=15000)
             return True
-        except Exception:
+        except Exception:  # noqa: BLE001  # a missing text is recorded as a failed state
             states.append(f"{name}: {what}: \"{text}\" was not shown")
             return False
 
@@ -319,7 +317,7 @@ def main() -> int:
 
                 # The waiting state: the answer is held back until the page was looked at.
                 held: list = []
-                page.route(is_answer, lambda route: held.append(route))
+                page.route(is_answer, lambda route, held=held: held.append(route))
                 thinking = strings[lang]["status.thinking"]
                 goto(page, f"{base}/#/game/three?lang={lang}&mode=against")
                 click_in_board(page, ".tcell", CLICK_TARGET["three"])
@@ -336,7 +334,7 @@ def main() -> int:
                 for route in held:
                     try:
                         route.abort()
-                    except Exception:
+                    except Exception:  # noqa: BLE001, S110  # aborting an already-gone route is fine
                         pass
                 page.context.close()
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Join the play items with their screen positions for the engine tests.
 
 demo/fixtures/items-play.jsonl names a rendered screen per item but carries no
