@@ -31,12 +31,13 @@ all-equal groups are dropped), so the continuous reward is never thrown away
 from __future__ import annotations
 
 import math
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
-from typing import Any, Callable, Sequence
+from typing import Any
 
 import torch
 
-from .format import NOT_FOUND_ANSWER, harness
+from .format import NOT_FOUND_ANSWER, harness  # noqa: F401 - re-exported: train.vista and tests import it from train.rewards
 
 GRID = 1000.0
 GAUSS_SIGMA_FLOOR = 1.0  # grid units

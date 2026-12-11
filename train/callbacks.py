@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from transformers import TrainerCallback
 
@@ -56,7 +57,7 @@ class HubPushCallback(TrainerCallback):
         try:
             push_checkpoint(api, self.repo_id, checkpoint_dir, state.global_step)
             print(f"HUB_PUSH checkpoint-{state.global_step} -> {self.repo_id}", flush=True)
-        except Exception as exc:  # keep training; the next interval retries
+        except Exception as exc:  # noqa: BLE001 - keep training; the next interval retries
             print(f"HUB_PUSH failed at step {state.global_step}: {exc}", flush=True)
         return control
 

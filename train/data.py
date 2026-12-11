@@ -15,8 +15,9 @@ import hashlib
 import io
 import random
 from collections import deque
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 import pyarrow.parquet as pq
 import yaml

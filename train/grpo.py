@@ -30,7 +30,11 @@ from PIL import Image
 from transformers import TrainerCallback
 from trl import GRPOConfig, GRPOTrainer
 
-from .callbacks import HubPushCallback, TimeBasedCheckpointCallback, save_final_checkpoint
+from .callbacks import (
+    HubPushCallback,
+    TimeBasedCheckpointCallback,
+    save_final_checkpoint,
+)
 from .data import (
     ImageStore,
     download_files,
@@ -51,7 +55,6 @@ from .format import (
 )
 from .hub import fetch_latest_checkpoint
 from .rewards import (
-    ABSENT_NEGATIVE_ADVANTAGE_SCALE,
     ClickRewardConfig,
     DynamicSamplingTracker,
     format_reward,
@@ -69,6 +72,7 @@ from .sft import (
     disable_use_cache,
     freeze_vision_tower,
 )
+
 
 # The refusal prompt and schema of plan/SPEC-refusal.md live in train/format.py,
 # shared with sft.py; every GRPO prompt is built through format.build_messages.
@@ -251,7 +255,7 @@ def load_prompt_filter(path: Path) -> set[str]:
                     raise ValueError(f"{path}:{number} has no id")
                 entry = entry["id"]
             if not isinstance(entry, (str, int)) or isinstance(entry, bool):
-                raise ValueError(f"{path}:{number} is not a record id")
+                raise ValueError(f"{path}:{number} is not a record id")  # noqa: TRY004 - every malformed line here is a ValueError
             keep.add(str(entry))
     if not keep:
         raise ValueError(f"{path} lists no record ids")
@@ -490,7 +494,9 @@ class DynamicSamplingGRPOTrainer(GRPOTrainer):
 def build_trainer(run: argparse.Namespace, **kwargs) -> DynamicSamplingGRPOTrainer:
     """The plain trainer, or the VISTA one when --vista-views is on (`run` holds the CLI args)."""
     if run.vista_views > 0:
-        from .vista import VistaGRPOTrainer  # imported here: vista.py imports this module
+        from .vista import (
+            VistaGRPOTrainer,  # imported here: vista.py imports this module
+        )
 
         return VistaGRPOTrainer(vista_views=run.vista_views, vista_anchor=run.vista_anchor, seed=run.seed, **kwargs)
     return DynamicSamplingGRPOTrainer(**kwargs)

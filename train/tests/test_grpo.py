@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import sys
 from types import SimpleNamespace
+from typing import ClassVar
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -44,7 +45,7 @@ class FakeModel:
 
 
 class FakeTrainer:
-    instances = []
+    instances: ClassVar[list] = []
 
     def __init__(self, *args, tracker, **kwargs):
         self.kwargs = kwargs

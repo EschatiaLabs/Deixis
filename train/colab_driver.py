@@ -47,14 +47,15 @@ def worker() -> None:
     rc = 1
     try:
         install = subprocess.run(
-            [sys.executable, "-m", "pip", "install", "-q", "-r", f"/content/train/{requirements}"]
+            [sys.executable, "-m", "pip", "install", "-q", "-r", f"/content/train/{requirements}"],
+            check=False,
         )
         if install.returncode == 0:
             command = [sys.executable, "-u", "-m", module, *shlex.split(os.environ.get(args_env, ""))]
-            rc = subprocess.run(command, cwd="/content").returncode
+            rc = subprocess.run(command, cwd="/content", check=False).returncode
         else:
             rc = install.returncode
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - the worker must always write the run rc file
         print(f"Training worker failed: {exc}", flush=True)
         rc = 1
     tmp = Path("/content/run.rc.tmp")

@@ -15,6 +15,7 @@ import io
 import re
 import sys
 from types import SimpleNamespace
+from typing import ClassVar
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -50,34 +51,34 @@ PATCH_DIM = 3 * 2 * 16 * 16  # channels * temporal_patch * patch^2
 
 def tiny_model() -> Qwen3_5ForConditionalGeneration:
     """Same architecture as the resume test's tiny model, larger vocab."""
-    text = dict(
-        hidden_size=64,
-        intermediate_size=128,
-        num_hidden_layers=2,
-        num_attention_heads=2,
-        num_key_value_heads=1,
-        head_dim=32,
-        linear_key_head_dim=16,
-        linear_value_head_dim=16,
-        linear_num_key_heads=2,
-        linear_num_value_heads=2,
-        linear_conv_kernel_dim=4,
-        full_attention_interval=2,
-        layer_types=["linear_attention", "full_attention"],
-        vocab_size=512,
-        max_position_embeddings=512,
-    )
-    vision = dict(
-        hidden_size=32,
-        intermediate_size=64,
-        depth=1,
-        num_heads=2,
-        out_hidden_size=64,
-        patch_size=16,
-        spatial_merge_size=2,
-        temporal_patch_size=2,
-        num_position_embeddings=64,
-    )
+    text = {
+        "hidden_size": 64,
+        "intermediate_size": 128,
+        "num_hidden_layers": 2,
+        "num_attention_heads": 2,
+        "num_key_value_heads": 1,
+        "head_dim": 32,
+        "linear_key_head_dim": 16,
+        "linear_value_head_dim": 16,
+        "linear_num_key_heads": 2,
+        "linear_num_value_heads": 2,
+        "linear_conv_kernel_dim": 4,
+        "full_attention_interval": 2,
+        "layer_types": ["linear_attention", "full_attention"],
+        "vocab_size": 512,
+        "max_position_embeddings": 512,
+    }
+    vision = {
+        "hidden_size": 32,
+        "intermediate_size": 64,
+        "depth": 1,
+        "num_heads": 2,
+        "out_hidden_size": 64,
+        "patch_size": 16,
+        "spatial_merge_size": 2,
+        "temporal_patch_size": 2,
+        "num_position_embeddings": 64,
+    }
     config = Qwen3_5Config(
         text_config=text,
         vision_config=vision,
@@ -138,7 +139,7 @@ class TinyProcessor(ProcessorMixin):
     vision config, so the real Qwen3_5 forward and generate accept the batch.
     """
 
-    attributes = ["tokenizer"]
+    attributes: ClassVar[list[str]] = ["tokenizer"]
 
     def __init__(self, tokenizer):
         super().__init__(tokenizer)
@@ -326,29 +327,29 @@ def make_grpo_trainer(
     trainer_class=None, config=None, **options
 ):
     """A two-step CPU GRPO trainer on the tiny model; options go to the trainer class."""
-    settings = dict(
-        output_dir=str(tmp_path / name),
-        per_device_train_batch_size=2,
-        gradient_accumulation_steps=1,
-        learning_rate=1e-6,
-        max_steps=2,
-        bf16=False,
-        seed=13,
-        data_seed=13,
-        logging_steps=100,
-        save_strategy="no",
-        gradient_checkpointing=False,
-        dataloader_num_workers=0,
-        report_to=[],
-        disable_tqdm=True,
-        num_generations=2,
-        temperature=1.0,
-        max_completion_length=16,
-        beta=0.0,
-        reward_weights=reward_weights or [1.0, 0.2],
-        chat_template_kwargs={"enable_thinking": False},
-        use_vllm=False,
-    )
+    settings = {
+        "output_dir": str(tmp_path / name),
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 1,
+        "learning_rate": 1e-6,
+        "max_steps": 2,
+        "bf16": False,
+        "seed": 13,
+        "data_seed": 13,
+        "logging_steps": 100,
+        "save_strategy": "no",
+        "gradient_checkpointing": False,
+        "dataloader_num_workers": 0,
+        "report_to": [],
+        "disable_tqdm": True,
+        "num_generations": 2,
+        "temperature": 1.0,
+        "max_completion_length": 16,
+        "beta": 0.0,
+        "reward_weights": reward_weights or [1.0, 0.2],
+        "chat_template_kwargs": {"enable_thinking": False},
+        "use_vllm": False,
+    }
     settings.update(config or {})
     model = tiny_model()
     grpo.freeze_vision_tower(model)
@@ -715,7 +716,7 @@ class FakeModel:
 
 
 class FakeTrainer:
-    instances = []
+    instances: ClassVar[list] = []
 
     def __init__(self, *args, **kwargs):
         self.kwargs = kwargs

@@ -13,7 +13,13 @@ import pytest
 import torch
 
 from train import grpo, vista
-from train.rewards import NOT_FOUND_ANSWER, ClickRewardConfig, DynamicSamplingTracker, format_reward, make_click_reward
+from train.rewards import (
+    NOT_FOUND_ANSWER,
+    ClickRewardConfig,
+    DynamicSamplingTracker,
+    format_reward,
+    make_click_reward,
+)
 from train.tests.test_trainer_datasets import (
     TinyProcessor,
     TinyTokenizer,
@@ -263,7 +269,7 @@ def test_vista_trains_with_the_anchors_on_the_first_micro_batch(tmp_path, capsys
         )
         calls = record_views(monkeypatch, trainer)
 
-        def answer(index, prompt):
+        def answer(index, prompt, calls=calls):
             view = view_of(calls, index)
             return vista.oracle_answer(view) if index % 2 == 0 else far_corner(view)
 
@@ -271,7 +277,7 @@ def test_vista_trains_with_the_anchors_on_the_first_micro_batch(tmp_path, capsys
         anchored = []
         compute_loss = trainer.compute_loss
 
-        def counting(model, inputs, return_outputs=False, num_items_in_batch=None):
+        def counting(model, inputs, return_outputs=False, num_items_in_batch=None, anchored=anchored, compute_loss=compute_loss):
             anchored.append("vista_anchor" in inputs)
             return compute_loss(model, inputs, return_outputs, num_items_in_batch)
 

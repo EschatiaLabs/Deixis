@@ -187,7 +187,7 @@ def test_heldout_falls_back_to_record_split_when_app_missing():
         for source in ("aria_ui", "click_100k", "agentnet")
     }
     train1, heldout1 = split_records(records, 0.01, seed=42)
-    train2, heldout2 = split_records(records, 0.01, seed=42)
+    _, heldout2 = split_records(records, 0.01, seed=42)
     assert [r["id"] for r in heldout1] == [r["id"] for r in heldout2]
     per_source = Counter(r["source"] for r in heldout1)
     assert set(per_source) == {"aria_ui", "click_100k", "agentnet"}
@@ -201,7 +201,7 @@ def test_heldout_never_empty_when_a_source_has_records():
     train, heldout = split_records(records, 0.01, seed=1)
     assert len(heldout) >= 1
     assert len(train["tiny"]) + len(heldout) == 3
-    train2, heldout2 = split_records(records, 0.01, seed=1)
+    _, heldout2 = split_records(records, 0.01, seed=1)
     assert [r["id"] for r in heldout] == [r["id"] for r in heldout2]
 
     # Same guarantee when every app of a source lands on the train side.
@@ -242,7 +242,7 @@ def negative(source, rid):
 def test_negatives_are_targets_and_take_part_in_the_mix():
     assert has_target(negative("negatives", "n1"))
     assert not has_target(record("src", "app", "drag", with_target=False))
-    train, heldout = split_records(
+    train, _ = split_records(
         {"os_atlas": [record("os_atlas", "gimp", "p1")], "negatives": [negative("negatives", "n1")]}, 0.0, seed=1
     )
     assert len(train["negatives"]) == 1

@@ -17,9 +17,10 @@ past the teacher's answer (the end-of-turn token) keep the plain CE.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any
 
 import pyarrow.parquet as pq
 import torch

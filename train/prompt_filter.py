@@ -17,9 +17,10 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Callable, Sequence
+from typing import Any
 
 from .format import CHAT_TEMPLATE_KWARGS, apply_max_pixels
 from .rewards import NOT_FOUND, ClickRewardConfig, click_score, parse_output
@@ -69,8 +70,7 @@ def pass8_rows(
 def write_hits(rows: Sequence[dict[str, Any]], path: Path) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with Path(path).open("w", encoding="utf-8") as out:
-        for row in rows:
-            out.write(json.dumps(row) + "\n")
+        out.writelines(json.dumps(row) + "\n" for row in rows)
     print(f"PASS8 wrote {len(rows)} records to {path}", flush=True)
 
 
@@ -112,8 +112,7 @@ def select_ids(
         raise ValueError(f"{hits_path} has no record with {min_hits} <= hits <= {max_hits}")
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     with Path(out_path).open("w", encoding="utf-8") as out:
-        for record_id in kept:
-            out.write(json.dumps({"id": record_id}) + "\n")
+        out.writelines(json.dumps({"id": record_id}) + "\n" for record_id in kept)
     print(f"FILTER kept {len(kept)}/{total} records with {min_hits} <= hits <= {max_hits}", flush=True)
     return kept
 

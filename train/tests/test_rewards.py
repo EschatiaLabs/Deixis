@@ -385,7 +385,7 @@ def test_refusal_reward_gauss_click_mode():
 def test_refusal_reward_gauss_feeds_rewards_to_the_tracker():
     # Two misses at different distances: no hit variance, but reward variance.
     completions = [answer('{"x": 610, "y": 500}'), answer('{"x": 700, "y": 500}')]
-    kwargs = dict(target_box=[BOX, BOX], target_point=[None, None], target_absent=[False, False])
+    kwargs = {'target_box': [BOX, BOX], 'target_point': [None, None], 'target_absent': [False, False]}
 
     tracker = DynamicSamplingTracker(num_generations=2)
     make_refusal_reward(CONFIG, tracker, click_mode="gauss")(completions, **kwargs)

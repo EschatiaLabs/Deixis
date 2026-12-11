@@ -11,41 +11,50 @@ from types import SimpleNamespace
 
 import torch
 from torch.utils.data import Dataset
-from transformers import Qwen3_5Config, Qwen3_5ForConditionalGeneration, Trainer, TrainingArguments
+from transformers import (
+    Qwen3_5Config,
+    Qwen3_5ForConditionalGeneration,
+    Trainer,
+    TrainingArguments,
+)
 
-from train.callbacks import HubPushCallback, TimeBasedCheckpointCallback, save_final_checkpoint
 from train import hub
+from train.callbacks import (
+    HubPushCallback,
+    TimeBasedCheckpointCallback,
+    save_final_checkpoint,
+)
 
 
 def tiny_model() -> Qwen3_5ForConditionalGeneration:
-    text = dict(
-        hidden_size=64,
-        intermediate_size=128,
-        num_hidden_layers=2,
-        num_attention_heads=2,
-        num_key_value_heads=1,
-        head_dim=32,
-        linear_key_head_dim=16,
-        linear_value_head_dim=16,
-        linear_num_key_heads=2,
-        linear_num_value_heads=2,
-        linear_conv_kernel_dim=4,
-        full_attention_interval=2,
-        layer_types=["linear_attention", "full_attention"],
-        vocab_size=128,
-        max_position_embeddings=512,
-    )
-    vision = dict(
-        hidden_size=32,
-        intermediate_size=64,
-        depth=1,
-        num_heads=2,
-        out_hidden_size=64,
-        patch_size=16,
-        spatial_merge_size=2,
-        temporal_patch_size=2,
-        num_position_embeddings=64,
-    )
+    text = {
+        "hidden_size": 64,
+        "intermediate_size": 128,
+        "num_hidden_layers": 2,
+        "num_attention_heads": 2,
+        "num_key_value_heads": 1,
+        "head_dim": 32,
+        "linear_key_head_dim": 16,
+        "linear_value_head_dim": 16,
+        "linear_num_key_heads": 2,
+        "linear_num_value_heads": 2,
+        "linear_conv_kernel_dim": 4,
+        "full_attention_interval": 2,
+        "layer_types": ["linear_attention", "full_attention"],
+        "vocab_size": 128,
+        "max_position_embeddings": 512,
+    }
+    vision = {
+        "hidden_size": 32,
+        "intermediate_size": 64,
+        "depth": 1,
+        "num_heads": 2,
+        "out_hidden_size": 64,
+        "patch_size": 16,
+        "spatial_merge_size": 2,
+        "temporal_patch_size": 2,
+        "num_position_embeddings": 64,
+    }
     config = Qwen3_5Config(
         text_config=text,
         vision_config=vision,

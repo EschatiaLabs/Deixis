@@ -25,7 +25,8 @@ from transformers import PreTrainedTokenizerFast
 from trl import SFTConfig, SFTTrainer
 from trl.trainer.sft_trainer import DataCollatorForVisionLanguageModeling
 
-from train import data, format as fmt, kd, sft
+from train import data, kd, sft
+from train import format as fmt
 from train.tests.test_trainer_datasets import (
     FakeTrainer,
     TinyProcessor,
@@ -91,24 +92,24 @@ def kd_log_fields(output):
 def make_trainer(
     tmp_path, model, dataset, processor, kd_weight=0.5, kd_temperature=1.0, name="kd", peft_config=None, **config
 ):
-    options = dict(
-        output_dir=str(tmp_path / name),
-        per_device_train_batch_size=2,
-        gradient_accumulation_steps=1,
-        learning_rate=1e-4,
-        max_steps=2,
-        bf16=False,
-        seed=13,
-        data_seed=13,
-        logging_steps=1,
-        save_strategy="no",
-        max_length=None,
-        completion_only_loss=True,
-        dataloader_num_workers=0,
-        remove_unused_columns=False,
-        report_to=[],
-        disable_tqdm=True,
-    )
+    options = {
+        "output_dir": str(tmp_path / name),
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 1,
+        "learning_rate": 1e-4,
+        "max_steps": 2,
+        "bf16": False,
+        "seed": 13,
+        "data_seed": 13,
+        "logging_steps": 1,
+        "save_strategy": "no",
+        "max_length": None,
+        "completion_only_loss": True,
+        "dataloader_num_workers": 0,
+        "remove_unused_columns": False,
+        "report_to": [],
+        "disable_tqdm": True,
+    }
     options.update(config)
     collator = kd.DistillCollator(
         DataCollatorForVisionLanguageModeling(processor=processor, max_length=None, completion_only_loss=True)
@@ -331,7 +332,7 @@ def test_teacher_answer_replaces_the_label_and_is_distilled(tmp_path, capsys):
 
 def test_kd_only_hits_keeps_hits_and_falls_back_for_misses(tmp_path, capsys):
     processor = digit_processor()
-    records, stores = records_with_answers(tmp_path)
+    records, _ = records_with_answers(tmp_path)
     # 64x64 images; boxes: record 0 [16, 16, 32, 32], record 1 [24, 16, 32, 32].
     hit_text, miss_text = '{"x": 375, "y": 375}', '{"x": 0, "y": 0}'  # (24, 24) px and (0, 0) px
     generator = torch.Generator().manual_seed(5)
