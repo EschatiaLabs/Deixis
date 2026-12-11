@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Natural drag pairs per app: element ids plus localized source/target phrases.
 
 Each pair names a start element and an end element (or, for sliders, a point
@@ -22,9 +21,8 @@ preposition (в, на, к) or the comparative выше.
 from __future__ import annotations
 
 import random
-from typing import Any, Sequence
-
-import render
+from collections.abc import Sequence
+from typing import Any
 
 FOLDER_IDS = ("email_folder_trash", "email_folder_archive", "email_folder_spam")
 SLIDER_IDS = (
@@ -263,7 +261,7 @@ def _id_index(element_id: str, prefix: str) -> int | None:
 def _tree_name(tree_entry: str) -> str:
     parts = tree_entry.split(":", 1)
     name = parts[1] if len(parts) == 2 else tree_entry
-    return name[:-1] if name.endswith("/") else name
+    return name.removesuffix("/")
 
 
 def email_pairs(elements: Sequence[dict[str, Any]], strings: dict[str, Any], locale: str, rng: random.Random, image_size: Sequence[int] | None = None) -> list[dict[str, Any]]:
@@ -319,7 +317,6 @@ def shop_pairs(elements: Sequence[dict[str, Any]], strings: dict[str, Any], loca
 
 
 def calendar_pairs(elements: Sequence[dict[str, Any]], strings: dict[str, Any], locale: str, rng: random.Random, image_size: Sequence[int] | None = None) -> list[dict[str, Any]]:
-    by_id = {element["id"]: element for element in elements}
     chips = [
         (element, _id_index(element["id"], "calendar_event"))
         for element in elements
@@ -399,7 +396,6 @@ def settings_pairs(elements: Sequence[dict[str, Any]], strings: dict[str, Any], 
 
 
 def editor_pairs(elements: Sequence[dict[str, Any]], strings: dict[str, Any], locale: str, rng: random.Random, image_size: Sequence[int] | None = None) -> list[dict[str, Any]]:
-    by_id = {element["id"]: element for element in elements}
     entries = [
         (element, _id_index(element["id"], "editor_tree"))
         for element in elements
@@ -431,7 +427,6 @@ def editor_pairs(elements: Sequence[dict[str, Any]], strings: dict[str, Any], lo
 
 
 def sheet_pairs(elements: Sequence[dict[str, Any]], strings: dict[str, Any], locale: str, rng: random.Random, image_size: Sequence[int] | None = None) -> list[dict[str, Any]]:
-    by_id = {element["id"]: element for element in elements}
     columns = [
         element
         for element in elements

@@ -3,9 +3,8 @@
 import json
 import re
 
-import pytest
-
 import pairs
+import pytest
 import render
 import validate
 import which_one
@@ -220,10 +219,7 @@ def assert_clean(record):
 
 def open_app(browser, app, locale, viewport):
     """A page of one rendered app, kept open for in-page measurements."""
-    init_script = "window.DEIXIS_LOCALE={};window.DEIXIS_STRINGS={};".format(
-        json.dumps(render.LOCALE_TAGS[locale]),
-        json.dumps(render.load_strings(locale)[app]),
-    )
+    init_script = f"window.DEIXIS_LOCALE={json.dumps(render.LOCALE_TAGS[locale])};window.DEIXIS_STRINGS={json.dumps(render.load_strings(locale)[app])};"
     context = browser.new_context(
         viewport={"width": viewport["width"], "height": viewport["height"]},
         device_scale_factor=viewport["dpr"],

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate the generated games items against the rendered screens.
 
 Checks, over out/items.jsonl and out/items-play.jsonl:
@@ -24,16 +23,16 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR.parent))
 
-import render  # noqa: E402
-
-import solvers  # noqa: E402
-from make_items import axis_aligned, solve_fourrow_timed, win_line_box  # noqa: E402
+import render
+import solvers
+from make_items import axis_aligned, solve_fourrow_timed, win_line_box
 
 
 def optimal_boxes(screen: dict[str, Any]) -> list[list[list[int]]]:
@@ -134,12 +133,12 @@ def validate(out_dir: Path) -> list[str]:
         width, height = item["image_size"]
         element_boxes = {box_key(element["bbox"]) for element in screen["elements"]}
 
-        def check_bounds(box, field):
+        def check_bounds(box, field, width=width, height=height, label=label):
             x1, y1, x2, y2 = box
             if not (0 <= x1 < x2 <= width and 0 <= y1 < y2 <= height):
                 errors.append(f"{label}: {field} box {box} outside {width}x{height}")
 
-        def check_box(box, field):
+        def check_box(box, field, label=label, element_boxes=element_boxes):
             check_bounds(box, field)
             if box_key(box) not in element_boxes:
                 errors.append(f"{label}: {field} box {box} matches no DOM element")

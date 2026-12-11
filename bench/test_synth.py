@@ -10,12 +10,10 @@ import random
 import re
 import struct
 import zlib
-from pathlib import Path
-
-import pyarrow.parquet as pq
-import pytest
 
 import drag
+import pyarrow.parquet as pq
+import pytest
 import render
 import synth
 
@@ -255,7 +253,7 @@ def test_slider_boxes_follow_the_thumb():
         pairs.setdefault(pair["percent"], pair)
     assert set(pairs) == {40, 60, 80}
 
-    x1, y1, x2, y2 = slider["bbox"]
+    x1, _, x2, _ = slider["bbox"]
     thumb = slider["handle"][2] - slider["handle"][0]
     travel = (x2 - x1) - thumb
     handle_x = (slider["handle"][0] + slider["handle"][2]) / 2
@@ -329,9 +327,7 @@ def open_seeded(browser, app, locale, viewport, varied, knobs, theme="light"):
         locale=render.LOCALE_TAGS[locale],
     )
     context.add_init_script(
-        "window.DEIXIS_LOCALE={};window.DEIXIS_STRINGS={};".format(
-            json.dumps(render.LOCALE_TAGS[locale]), json.dumps(varied)
-        )
+        f"window.DEIXIS_LOCALE={json.dumps(render.LOCALE_TAGS[locale])};window.DEIXIS_STRINGS={json.dumps(varied)};"
     )
     page = context.new_page()
     page.set_default_timeout(15000)
@@ -387,7 +383,7 @@ def png_rows(png):
 
 def thumb_centre_x(slider_png, dpr):
     """x centre of the painted thumb in a screenshot of one slider box, in pixels."""
-    width, height, bpp, rows = png_rows(slider_png)
+    width, _, bpp, rows = png_rows(slider_png)
     background = rows[0][:bpp]
 
     def painted(x, y):
@@ -507,7 +503,7 @@ def test_slider_drag_starts_on_the_rendered_thumb_and_ends_at_the_value(
 
         x1, _, x2, _ = slider["bbox"]
 
-        def track_x(at):
+        def track_x(at, x1=x1, thumb=thumb, x2=x2):
             return x1 + thumb / 2 + ((x2 - x1) - thumb) * at / 100
 
         assert thumb == slider["handle"][2] - slider["handle"][0], name
@@ -599,17 +595,17 @@ def test_templates_cover_tasks_and_locales():
 
 # The "open" wording of each locale, which suits only what opens something.
 OPEN_VERB = {
-    "en": re.compile(r"\bopen\b|\bgo to\b|\btake me to\b", re.I),
-    "de": re.compile(r"öffn|geh zu|mach\b.*\bauf\b", re.I),
-    "tr": re.compile(r"\baç", re.I),
+    "en": re.compile(r"\bopen\b|\bgo to\b|\btake me to\b", re.IGNORECASE),
+    "de": re.compile(r"öffn|geh zu|mach\b.*\bauf\b", re.IGNORECASE),
+    "tr": re.compile(r"\baç", re.IGNORECASE),
     "ja": re.compile(r"開い"),
     "ko": re.compile(r"열어"),
     "zh": re.compile(r"打开|点开"),
-    "ru": re.compile(r"откр|перей", re.I),
+    "ru": re.compile(r"откр|перей", re.IGNORECASE),
 }
 # The words that name a button or icon; positions_button uses them, positions_other does not.
 BUTTON_NOUN = {
-    "en": re.compile(r"\bbutton\b|\bicon\b", re.I),
+    "en": re.compile(r"\bbutton\b|\bicon\b", re.IGNORECASE),
     "de": re.compile(r"Button|Symbol|Schaltfläche"),
     "tr": re.compile(r"buton|düğme|simgesi"),
     "ja": re.compile(r"ボタン|アイコン"),
@@ -838,8 +834,8 @@ def test_not_found_phrasings_name_the_role_once(locale):
         for task_phrase in synth.template_lists(templates, "not_found", element):
             sentence = synth.fill(task_phrase, target=phrase)
             assert sentence.count(phrase) == 1, f"{locale} {role}: {sentence}"
-            counted = len(re.findall(ROLE_NOUN[locale], sentence, re.I))
-            assert counted == len(re.findall(ROLE_NOUN[locale], phrase, re.I)), f"{locale} {role}: {sentence}"
+            counted = len(re.findall(ROLE_NOUN[locale], sentence, re.IGNORECASE))
+            assert counted == len(re.findall(ROLE_NOUN[locale], phrase, re.IGNORECASE)), f"{locale} {role}: {sentence}"
     for task_phrase in templates["not_found_open"]:
         sentence = synth.fill(task_phrase, target="Entwürfe")
         assert sentence.count("Entwürfe") == 1 and "{" not in sentence

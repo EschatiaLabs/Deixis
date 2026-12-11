@@ -18,10 +18,9 @@ import sys
 import types
 from pathlib import Path
 
-import pytest
-
-import make_train
 import make_items
+import make_train
+import pytest
 
 BASE_DIR = Path(__file__).resolve().parent
 OUT_DIR = BASE_DIR / "out-train"
@@ -45,8 +44,8 @@ _stub_missing("datasets", Dataset=object)
 _stub_missing("huggingface_hub", HfApi=object, hf_hub_download=None)
 _stub_missing("PIL", Image=types.ModuleType("PIL.Image"))
 
-import train.data as train_data  # noqa: E402
-import train.rewards as train_rewards  # noqa: E402
+import train.data as train_data
+import train.rewards as train_rewards
 
 
 def load_jsonl(path: Path) -> list[dict]:

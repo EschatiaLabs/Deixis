@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Find screens with two or more elements sharing the same visible text and role.
 
 Reads screens.jsonl and writes which_one.jsonl with one record per ambiguous
@@ -11,8 +10,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import render
 
@@ -29,7 +29,7 @@ def find_groups(record: dict[str, Any]) -> list[dict[str, Any]]:
         by_key.setdefault(key, []).append(element)
 
     groups = []
-    for (_, _), members in by_key.items():
+    for members in by_key.values():
         if len(members) < 2:
             continue
         first = members[0]

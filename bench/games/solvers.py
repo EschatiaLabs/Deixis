@@ -136,8 +136,7 @@ def _fourrow_negamax(me: int, opp: int, moves: int, heights: list[int], alpha: i
         heights[col] -= 1
         if score > best:
             best = score
-            if best > alpha:
-                alpha = best
+            alpha = max(alpha, best)
             if alpha >= beta:
                 break
     if best <= alpha0:
@@ -168,7 +167,7 @@ def solve_fourrow(grid: list[list[int]], turn: int) -> tuple[int, list[int]]:
             else:
                 opp |= bit
             heights[col] = row + 1
-    discs = bin(moves).count("1")
+    discs = moves.bit_count()
     if discs < FOURROW_MIN_DISCS:
         raise ValueError(f"fourrow solve needs at least {FOURROW_MIN_DISCS} discs, got {discs}")
     if _won(me) or _won(opp):
@@ -408,7 +407,7 @@ def solve_mines(
         order = sorted(range(len(cells)), key=lambda i: -len(touches[i]))
         assignments: list[tuple[int, int]] = []
 
-        def backtrack(pos: int, mask: int, weight: int) -> None:
+        def backtrack(pos: int, mask: int, weight: int, order=order, touches=touches, state=state, clist=clist, assignments=assignments) -> None:
             if pos == len(order):
                 assignments.append((mask, weight))
                 return
@@ -466,7 +465,7 @@ def solve_mines(
         for weight, count in enumerate(others):
             reach[weight + 1] = reach[weight] + count
 
-        def completable(weight: int) -> bool:
+        def completable(weight: int, others=others, reach=reach, lo=lo, hi=hi) -> bool:
             low = max(0, lo - weight)
             high = min(len(others) - 1, hi - weight)
             return low <= high and reach[high + 1] - reach[low] > 0

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build the local CJK web fonts of the Deixis in-page apps.
 
 Converts the Noto Sans JP, KR and SC subset OTFs (Regular and Bold) of the

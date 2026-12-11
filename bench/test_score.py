@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Unit tests for bench/score.py with tiny fixed items and predictions."""
 
 from __future__ import annotations

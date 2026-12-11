@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Rewrite instruction text after a template fix, without rendering.
 
 instructions.py changed twice after the first bench and training files were
@@ -34,16 +33,16 @@ import random
 import shutil
 import sys
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR.parent))
 
-import render  # noqa: E402
-
-import instructions  # noqa: E402
-import make_train2  # noqa: E402
+import instructions
+import make_train2
+import render
 
 ID_KEYS = ("image", "instruction", "task", "target", "targets")
 SEED = 20261209
@@ -111,7 +110,7 @@ def rewrite(items: list[dict[str, Any]], screens: dict[str, dict[str, Any]]) -> 
 def by_game(changed: Counter, total: Counter) -> dict[str, Any]:
     games: dict[str, Any] = {}
     for tid in sorted(changed):
-        game, family, lang, index = tid.split(".")
+        game, family, _, _ = tid.split(".")
         entry = games.setdefault(game, {"changed": 0, "items": total[game], "by_family": {}, "by_template": {}})
         entry["changed"] += changed[tid]
         entry["by_family"][family] = entry["by_family"].get(family, 0) + changed[tid]

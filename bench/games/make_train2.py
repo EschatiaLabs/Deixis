@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Games training set 2: per-template gaps and 24,000 gap-weighted records.
 
 Builds on make_train.py (brief 18): same samplers, renderer, bench-overlap
@@ -35,19 +34,18 @@ import random
 import re
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR.parent))
 
-import render  # noqa: E402
-
-import instructions  # noqa: E402
-import make_items  # noqa: E402
-import make_train  # noqa: E402
-import solvers  # noqa: E402
+import instructions
+import make_items
+import make_train
+import render
 
 GAMES = make_train.GAMES
 LOCALES = make_train.LOCALES

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Render the Deixis in-page apps in headless Chromium and dump exact element boxes.
 
 For every app x locale x viewport x theme combination this writes one PNG
@@ -13,8 +12,9 @@ import json
 import math
 import struct
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent
 APPS_DIR = BASE_DIR / "apps"
@@ -111,7 +111,7 @@ def load_strings(locale: str, apps_dir: Path = APPS_DIR) -> dict[str, Any]:
 def launch_browser(playwright: Any) -> Any:
     try:
         return playwright.chromium.launch(headless=True)
-    except Exception:
+    except Exception:  # noqa: BLE001
         # Containers without user namespaces (for example HF Jobs) need this.
         return playwright.chromium.launch(headless=True, args=["--no-sandbox"])
 
@@ -169,9 +169,7 @@ def render_screen(
     screens_dir.mkdir(parents=True, exist_ok=True)
     png_path = screens_dir / f"{screen_id}.png"
 
-    init_script = "window.DEIXIS_LOCALE={};window.DEIXIS_STRINGS={};".format(
-        json.dumps(LOCALE_TAGS[locale]), json.dumps(app_strings)
-    )
+    init_script = f"window.DEIXIS_LOCALE={json.dumps(LOCALE_TAGS[locale])};window.DEIXIS_STRINGS={json.dumps(app_strings)};"
     context = browser.new_context(
         viewport={"width": viewport["width"], "height": viewport["height"]},
         device_scale_factor=viewport["dpr"],

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build here / not here pairs: a base screen plus two target-erased variants.
 
 For a chosen element the same screen is rendered twice more, once with the
@@ -10,8 +9,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import render
 

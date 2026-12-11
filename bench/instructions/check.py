@@ -14,18 +14,24 @@ ABSENCE_PATTERNS = {
     "en": (
         r"\bnot (?:here|present|visible|available|on this screen)\b",
         r"\b(?:missing|absent|removed|deleted|hidden|invisible|unavailable)\b",
-        r"\b(?:no longer|does not exist|doesn't exist|cannot find|can't find|"
-        r"could not find|couldn't find|there is no|there's no)\b",
+        (
+            r"\b(?:no longer|does not exist|doesn't exist|cannot find|can't find|"
+            r"could not find|couldn't find|there is no|there's no)\b"
+        ),
     ),
     "tr": (
-        r"\b(?:yok|eksik|kayıp|kaldırıldı|kaldırılmış|silindi|silinmiş|gizli|"
-        r"gizlenmiş|görünmüyor|görünmez|bulunmuyor|bulunamıyor)\b",
+        (
+            r"\b(?:yok|eksik|kayıp|kaldırıldı|kaldırılmış|silindi|silinmiş|gizli|"
+            r"gizlenmiş|görünmüyor|görünmez|bulunmuyor|bulunamıyor)\b"
+        ),
         r"\b(?:burada değil|mevcut değil|artık yok|yer almıyor)\b",
     ),
     "de": (
-        r"\b(?:fehlt|fehlen|fehlend\w*|entfernt\w*|gelöscht\w*|versteckt\w*|"
-        r"unsichtbar|abwesend|existiert nicht|nicht vorhanden|nicht verfügbar|"
-        r"nicht sichtbar|nicht mehr da|nicht zu finden|nicht hier)\b",
+        (
+            r"\b(?:fehlt|fehlen|fehlend\w*|entfernt\w*|gelöscht\w*|versteckt\w*|"
+            r"unsichtbar|abwesend|existiert nicht|nicht vorhanden|nicht verfügbar|"
+            r"nicht sichtbar|nicht mehr da|nicht zu finden|nicht hier)\b"
+        ),
     ),
 }
 

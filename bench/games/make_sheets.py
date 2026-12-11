@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compose one contact sheet PNG per game from the rendered screens.
 
 Each sheet tiles the s0 screen of every locale x theme x viewport combo the
@@ -14,8 +13,8 @@ import argparse
 import base64
 import html
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR.parent))
@@ -79,9 +78,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     sheets_dir = args.out / "sheets"
     sheets_dir.mkdir(parents=True, exist_ok=True)
-    from playwright.sync_api import sync_playwright
-
     import render
+    from playwright.sync_api import sync_playwright
 
     with sync_playwright() as playwright:
         browser = render.launch_browser(playwright)

@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import score  # noqa: E402
+import score
 
 
 def test_harness_point_on_unit_scale_hits_its_box():

@@ -12,11 +12,10 @@ import json
 from collections import Counter
 from pathlib import Path
 
-import pytest
-
 import make_items
 import make_train
 import make_train2
+import pytest
 from test_make_train import fake_item, load_jsonl, train_data, train_rewards
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -85,7 +84,7 @@ def test_three_cell_names_are_row_major():
 
 def test_every_fourrow_row_template_says_from_the_bottom():
     count = 0
-    for family, by_lang in make_train2.instructions.TEMPLATES["fourrow"].items():
+    for by_lang in make_train2.instructions.TEMPLATES["fourrow"].values():
         for lang, templates in by_lang.items():
             for template in templates:
                 if "{row}" in template or "{ord_row}" in template:
@@ -101,7 +100,7 @@ def check_wording(items: list[dict], screens: dict[str, dict]) -> tuple[int, int
         if item["task"] not in ("click", "box", "not_found"):
             continue
         try:
-            tid, fields = make_train2.match_template(item["app"], item["lang"], item["instruction"], item["task"])
+            _, fields = make_train2.match_template(item["app"], item["lang"], item["instruction"], item["task"])
         except ValueError:
             continue  # best-move play items carry no template fields
         if item["app"] == "three" and "cell" in fields and item["task"] != "not_found":

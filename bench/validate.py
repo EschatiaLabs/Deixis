@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate rendered Deixis screens and pairs.
 
 Checks every recorded bbox lies inside its screenshot and is non-empty, that
@@ -16,8 +15,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import render
 

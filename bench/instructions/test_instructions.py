@@ -8,9 +8,8 @@ import string
 import urllib.error
 from collections import Counter
 
-import pytest
-
 import check
+import pytest
 import write
 
 
@@ -575,7 +574,7 @@ def test_which_one_rejects_pasted_row_text_before_the_crosscheck():
 
 
 def test_which_one_prompt_carries_the_language_examples():
-    screen, group = row_fixture()
+    screen, _ = row_fixture()
     for lang in ("en", "tr", "de"):
         prompt = write.which_one_messages(screen, [2, 4], lang)[1]["content"]
         assert f'"{write.ICON_EXAMPLES[lang][0]}"' in prompt

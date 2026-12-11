@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Pack the synth v1 bench output into the dataset layout train/data.py reads.
 
 Input (read only): <synth-root>/<lang>-<theme>/train/ with records-00000.parquet,

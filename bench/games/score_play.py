@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Re-score a harness out.jsonl on the games play items.
 
 A play item (out/items-play.jsonl) is correct when the predicted point lands
@@ -17,14 +16,15 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR.parent))
 
-import render  # noqa: E402
-import score as bench_score  # noqa: E402
+import render
+import score as bench_score
 
 
 def score_play(

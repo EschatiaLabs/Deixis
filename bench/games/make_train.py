@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the games GRPO training set.
 
 Same screens, samplers and item phrasings as the DeixisBench games track
@@ -36,17 +35,17 @@ import json
 import math
 import random
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR.parent))
 
-import render  # noqa: E402
-
-import instructions  # noqa: E402
-import make_items  # noqa: E402
-import solvers  # noqa: E402
+import instructions
+import make_items
+import render
+import solvers
 
 GAMES = make_items.GAMES
 LOCALES = instructions.LOCALES

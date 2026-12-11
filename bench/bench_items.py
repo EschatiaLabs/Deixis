@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Collect the DeixisBench test items of synth runs into two JSONL files.
 
 For every <run>/ directory under --root that holds test/items.jsonl (the

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the DeixisBench games track.
 
 Renders fourrow, sticks, three and mines screens in headless Chromium
@@ -25,16 +24,16 @@ import random
 import signal
 import sys
 import urllib.parse
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR.parent))
 
-import render  # noqa: E402
-
-import instructions  # noqa: E402
-import solvers  # noqa: E402
+import instructions
+import render
+import solvers
 
 GAMES = ("fourrow", "sticks", "three", "mines")
 LOCALES = instructions.LOCALES
@@ -241,9 +240,7 @@ def render_screen(
     screens_dir = out_dir / "screens"
     screens_dir.mkdir(parents=True, exist_ok=True)
     png_path = screens_dir / f"{screen_id}.png"
-    init_script = "window.DEIXIS_LOCALE={};window.DEIXIS_STRINGS={};".format(
-        json.dumps(render.LOCALE_TAGS[locale]), json.dumps(load_strings(locale, game))
-    )
+    init_script = f"window.DEIXIS_LOCALE={json.dumps(render.LOCALE_TAGS[locale])};window.DEIXIS_STRINGS={json.dumps(load_strings(locale, game))};"
     context = browser.new_context(
         viewport={"width": viewport["width"], "height": viewport["height"]},
         device_scale_factor=viewport["dpr"],

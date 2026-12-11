@@ -4,9 +4,8 @@ import io
 import json
 import random
 
-import pytest
-
 import bench_items
+import pytest
 import render
 
 
@@ -54,7 +53,7 @@ def test_item_files_follow_the_v2_recipe(tmp_path):
     everything = [json.loads(line) for line in lines]
     assert [row["image"] for row in everything[:2]] == ["ru-dark/screens/a.png"] * 2
     assert everything[7]["task"] == "box" and everything[8]["id"] == "0light"
-    assert [row["image"] for row in everything[8:]] == [f"ru-light/screens/b.png"] * 5
+    assert [row["image"] for row in everything[8:]] == ["ru-light/screens/b.png"] * 5
     assert set(everything[0]) == set(item("x")) and everything[0]["instruction"] == "Инструкция"
     assert '"Инструкция"' in lines[0], "items are written with their characters, not escaped"
 
@@ -86,11 +85,11 @@ def test_pack_names_the_pair_of_sources(tmp_path):
     """pack_hub packs <source> and <source>_neg and stamps both on the records."""
     pytest.importorskip("PIL", reason="pack_hub needs Pillow, which the bench venv lacks")
     pytest.importorskip("imagehash", reason="pack_hub needs data/normalizer, which the bench venv lacks")
+    import pack_hub
     import pyarrow as pa
     import pyarrow.parquet as pq
     from PIL import Image
 
-    import pack_hub
     from data.hf_job import IMAGE_SCHEMA, SCHEMA
 
     buffer = io.BytesIO()

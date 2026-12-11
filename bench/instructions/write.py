@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write multilingual DeixisBench instructions with hosted Ollama cloud models."""
 
 from __future__ import annotations
@@ -11,12 +10,13 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any
 
 from check import (
-    DropReport,
     LANGUAGES,
+    DropReport,
     context_problem,
     element_view,
     record_problem,
@@ -181,7 +181,9 @@ class OllamaClient:
             parsed = {"instructions": parsed}
         if not isinstance(parsed, dict):
             self._store(cache_path, {"_invalid_response": True})
-            raise ValueError("Ollama structured response must be a JSON object")
+            # Invalid LLM responses are reported as value errors throughout
+            # this module; keep ValueError instead of TypeError.
+            raise ValueError("Ollama structured response must be a JSON object")  # noqa: TRY004
 
         self._store(cache_path, parsed)
         return parsed

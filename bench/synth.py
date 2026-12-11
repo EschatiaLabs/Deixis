@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Synthesize Deixis training data and a held-out test set from the in-page apps.
 
 For every app x locale x viewport x theme x seed this renders one base screen,
@@ -41,15 +40,15 @@ import random
 import re
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
-
-import pyarrow as pa
-import pyarrow.parquet as pq
-import yaml
+from typing import Any
 
 import drag
+import pyarrow as pa
+import pyarrow.parquet as pq
 import render
+import yaml
 
 TRAIN_APPS = ("email", "shop", "settings", "calendar")
 TEST_APPS = ("editor", "sheet")
@@ -885,10 +884,12 @@ def write_samples(
     lines = [
         "# Synth samples",
         "",
-        f"{SAMPLES_PER_LOCALE} random instructions per locale from this run, each with the task "
-        "and the role of the element it refers to. Roles are read back from the element boxes "
-        f"of the rendered screens; a drag shows the role of its start and end element. "
-        f"Train apps: {', '.join(TRAIN_APPS)}. Test apps: {', '.join(TEST_APPS)}.",
+        (
+            f"{SAMPLES_PER_LOCALE} random instructions per locale from this run, each with the task "
+            "and the role of the element it refers to. Roles are read back from the element boxes "
+            f"of the rendered screens; a drag shows the role of its start and end element. "
+            f"Train apps: {', '.join(TRAIN_APPS)}. Test apps: {', '.join(TEST_APPS)}."
+        ),
         "",
     ]
     for locale in locales:

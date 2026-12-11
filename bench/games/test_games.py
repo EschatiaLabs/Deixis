@@ -5,9 +5,8 @@ from __future__ import annotations
 import itertools
 import random
 
-import pytest
-
 import instructions
+import pytest
 import solvers
 
 
@@ -79,8 +78,7 @@ def ref_fourrow(grid: list[list[int]], turn: int) -> tuple[int, list[int]]:
             score = 1 if won(g2, side) else -negamax(g2, 3 - side, -beta, -alpha)
             if score > best:
                 best = score
-                if best > alpha:
-                    alpha = best
+                alpha = max(alpha, best)
                 if alpha >= beta:
                     break
         flag = -1 if best <= alpha0 else (1 if best >= beta0 else 0)
