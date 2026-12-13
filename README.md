@@ -15,7 +15,7 @@
 <a href="https://scorecard.dev/viewer/?uri=github.com/EschatiaLabs/Deixis"><img src="https://api.scorecard.dev/projects/github.com/EschatiaLabs/Deixis/badge" alt="OpenSSF Scorecard"></a>
 </p>
 
-<p align="center"><img src="assets/live-click-shop-tr.gif" width="560" alt="Deixis clicks a product in a Turkish shop"><br><sub>Deixis clicks a named product in a Turkish shop</sub></p>
+<p align="center"><img src="assets/deixis-4b-en-click.gif" width="560" alt="Deixis-4B clicks the UTF-8 encoding label in an English editor"><br><sub>Deixis-4B clicks the UTF-8 encoding label in an English editor.</sub></p>
 
 
 Deixis is one of the strongest small open vision models for screen pointing: Deixis-4B boxes and drags better
@@ -50,9 +50,9 @@ The alpha 1.0 models refuse most absent targets; the `alpha-0.5` blends refuse f
 general computer-use agent (paper, Section VII). Each model card has its full results and a quickstart.
 
 <table><tr>
-<td align="center" width="33%"><img src="assets/live-box-sheet-ja.gif" alt="Deixis draws a box in a Japanese spreadsheet"><br><sub>Box, Japanese spreadsheet</sub></td>
-<td align="center" width="33%"><img src="assets/live-drag-settings-de.gif" alt="Deixis drags a slider in German settings"><br><sub>Drag, German settings</sub></td>
-<td align="center" width="33%"><img src="assets/live-notfound-email-en.gif" alt="Deixis answers not_found for a target that is not on screen"><br><sub>Absent target: not_found</sub></td>
+<td align="center" width="33%"><img src="assets/deixis-4b-en-box.gif" alt="Deixis-4B boxes the requested value in an English spreadsheet"><br><sub>Deixis-4B boxes the requested value in an English spreadsheet.</sub></td>
+<td align="center" width="33%"><img src="assets/deixis-4b-en-drag.gif" alt="Deixis-4B drags the Budget tab onto the Income tab in an English spreadsheet"><br><sub>Deixis-4B drags the Budget tab onto the Income tab in an English spreadsheet.</sub></td>
+<td align="center" width="33%"><img src="assets/deixis-4b-en-not-found.gif" alt="Deixis-4B returns not_found for a missing page in an English email view"><br><sub>Deixis-4B returns not_found for a missing page in an English email view.</sub></td>
 </tr></table>
 
 
