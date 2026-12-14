@@ -1,13 +1,13 @@
 # Stage A SFT runtime. PyTorch is supplied by the machine image (Colab GPU
 # image or the Modal image in modal_train.py) so pip does not replace its
 # CUDA build; do not add torch here.
-transformers==5.26.0
-trl==1.19.0
+transformers==5.27.0
+trl==1.20.0
 peft==0.22.0
 accelerate==1.16.0
 datasets==5.2.0
 pyarrow==26.0.1
 PyYAML==6.0.4
 Pillow==13.0.0
-huggingface_hub==2.6.0
+huggingface_hub==2.7.0
 flash-linear-attention==0.6.1
