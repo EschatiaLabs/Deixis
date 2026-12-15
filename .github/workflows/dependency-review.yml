@@ -9,4 +9,4 @@ jobs:
   dependency-review:
     permissions:
       contents: read
-    uses: mertkayacs/.github/.github/workflows/dependency-review.yml@a4fa58ad9db6f5aef8af68f0e967b32e5f88d7e0 # v2.0.1
+    uses: mertkayacs/.github/.github/workflows/dependency-review.yml@e3bdb6104c44079f1cf391fd61437e86937fec8c # v2.2.0
