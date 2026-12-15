@@ -18,7 +18,6 @@
 
 <p align="center"><img src="assets/deixis-4b-en-click.gif" width="560" alt="Deixis-4B clicks the UTF-8 encoding label in an English editor"><br><sub>Deixis-4B clicks the UTF-8 encoding label in an English editor.</sub></p>
 
-
 Deixis is one of the strongest small open vision models for screen pointing: Deixis-4B boxes and drags better
 than any open model we tested, including models up to 32B, and refuses absent targets with far fewer false
 refusals than the one model that refuses more often. On a shared DeixisBench subset, Deixis-4B reaches 46.2% box
@@ -36,13 +35,7 @@ Japanese, Korean or Chinese, and it answers with one JSON object on a 0 to 1,000
 | Drag | Push the entry 'model_base.py' over to the space above '.gitignore' | `{"start": {"x": 120, "y": 410}, "end": {"x": 120, "y": 508}}` |
 | Refusal | Go ahead and click src (the entry was hidden) | `{"not_found": true}` |
 
-## Sponsors
-
-Want to support us? For sponsorship inquiries: **[founders@eschatialabs.com](mailto:founders@eschatialabs.com?subject=Sponsorship%20inquiry%3A%20Deixis)**
-
-We need your support to share this work with the world. We also accept GPU sponsorships.
-
-<a href="mailto:founders@eschatialabs.com?subject=Sponsorship%20inquiry%3A%20Deixis"><img src="https://raw.githubusercontent.com/EschatiaLabs/.github/main/assets/sponsor/your-logo-en.svg" alt="Your logo here" width="240" height="80"></a>
+> Want to support us? For sponsorship inquiries: **[founders@eschatialabs.com](mailto:founders@eschatialabs.com?subject=Sponsorship%20inquiry%3A%20Deixis)**. We also accept GPU sponsorships.
 
 ## Models
 
@@ -78,7 +71,6 @@ Total downloads across every platform below: <img src="https://img.shields.io/ba
 <td align="center" width="33%"><img src="assets/deixis-4b-en-not-found.gif" alt="Deixis-4B returns not_found for a missing page in an English email view"><br><sub>Deixis-4B returns not_found for a missing page in an English email view.</sub></td>
 </tr></table>
 
-
 ## Results
 
 DeixisBench test v2, refusal prompt, percent (paper, Table I).
@@ -113,7 +105,6 @@ model cards and the paper give those numbers.
 <p align="center"><img src="assets/tasks.png" width="720" alt="Deixis against its Holo-3.1 base on click, box, refusal and drag"></p>
 
 <p align="center"><img src="assets/languages.png" width="720" alt="Deixis against its Holo-3.1 base on click in six languages"></p>
-
 
 ## Install
 
