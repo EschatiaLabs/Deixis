@@ -36,6 +36,14 @@ Japanese, Korean or Chinese, and it answers with one JSON object on a 0 to 1,000
 | Drag | Push the entry 'model_base.py' over to the space above '.gitignore' | `{"start": {"x": 120, "y": 410}, "end": {"x": 120, "y": 508}}` |
 | Refusal | Go ahead and click src (the entry was hidden) | `{"not_found": true}` |
 
+## Sponsors
+
+Want to support us? For sponsorship inquiries: **[founders@eschatialabs.com](mailto:founders@eschatialabs.com?subject=Sponsorship%20inquiry%3A%20Deixis)**
+
+We need your support to share this work with the world. We also accept GPU sponsorships.
+
+<a href="mailto:founders@eschatialabs.com?subject=Sponsorship%20inquiry%3A%20Deixis"><img src="https://raw.githubusercontent.com/EschatiaLabs/.github/main/assets/sponsor/your-logo-en.svg" alt="Your logo here" width="240" height="80"></a>
+
 ## Models
 
 | Model | Base | Use it for |
@@ -239,3 +247,7 @@ fonts are under the SIL Open Font License (`bench/apps/fonts/LICENSE`), and the 
 - [Berk Demirci](https://demirciberk.com), TED University
 
 **More from [Mert Kaya](https://mertkayacs.com/?utm_source=github&utm_medium=readme&utm_campaign=deixis-repo&utm_content=more-from) and [Eschatia Labs](https://eschatialabs.com/?utm_source=github&utm_medium=readme&utm_campaign=deixis-repo&utm_content=more-from):** [ReevesAgents](https://github.com/mertkayacs/reevesagents), [xdfdet](https://github.com/mertkayacs/xdfdet), [postkitty](https://github.com/mertkayacs/postkitty), [Ultra Mod](https://github.com/mertkayacs/ultramod), [JevAlt](https://github.com/mertkayacs/jevalt).
+
+---
+
+<sub>Like this project? [Become a sponsor](mailto:founders@eschatialabs.com?subject=Sponsorship%20inquiry%3A%20Deixis) and see your company or product here.</sub>
