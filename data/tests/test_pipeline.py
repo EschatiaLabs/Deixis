@@ -858,8 +858,8 @@ def test_bulk_fetch_downloads_exact_paths_through_the_shared_helper(tmp_path, mo
 
 
 def hub_error(status: int, headers: dict | None = None) -> Exception:
-    import httpx
     from huggingface_hub.errors import HfHubHTTPError
+    from huggingface_hub.utils import httpx
 
     request = httpx.Request("GET", "https://huggingface.co/api/resolve-cache/datasets/o/r/rev/f.json")
     return HfHubHTTPError(f"{status}", response=httpx.Response(status, headers=headers or {}, request=request))
