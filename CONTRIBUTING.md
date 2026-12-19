@@ -1,6 +1,6 @@
 # Contributing to Deixis
 
-Thanks for helping. Deixis is research code: changes should keep published results reproducible, so keep them small, tested and easy to review.
+Thanks for helping. Pull requests of any size are welcome. Deixis is research code, so every change must keep published results reproducible and come with tests.
 
 ## Find something to work on
 
