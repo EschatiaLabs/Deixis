@@ -2,7 +2,7 @@
 
 <h1 align="center">Deixis</h1>
 
-<p align="center">Small multilingual vision-language models that point, box, drag and refuse on screens.</p>
+<p align="center">Small multilingual vision-language model tunes that point, box, drag and refuse on screens.</p>
 
 <p align="center">
 <a href="https://deixisai.com"><img src="https://img.shields.io/badge/Site-deixisai.com-1f3a5f" alt="Site"></a>
