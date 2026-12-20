@@ -5,6 +5,7 @@ import { EmptyFrame, FrozenFrame, type FrameResult, type FrameTry } from "../com
 import { useEngineNote } from "../components/Settings";
 import { hitOn, runTries, samplingFor, type Sampling } from "../model/attempts";
 import { SAMPLES, scoreChip, type Sample, type SampleChip } from "../model/samples";
+import { createScreenshotLoader, fetchGalleryBlob, supportsDisplayCapture } from "../model/screenshot";
 import { GhostButton, PrimaryButton, SegmentedControl } from "../components/controls";
 import { RunControl } from "../components/RunControl";
 import { useModel } from "../model/provider";
@@ -40,23 +41,49 @@ export function LivePage() {
   // Tries of the free request so far: "Try again" adds a sampled one.
   const [freeTries, setFreeTries] = useState<FrameTry[]>([]);
 
-  const loadBlob = useCallback((blob: Blob, from: Sample | null = null) => {
-    createImageBitmap(blob).then((bitmap) => {
-      setFrame(toCanvas(bitmap, bitmap.width, bitmap.height));
-      setSample(from);
-      setResult(null);
-      setFreeTries([]);
+  const canCapture = supportsDisplayCapture();
+  const loaderRef = useRef<ReturnType<typeof createScreenshotLoader<HTMLCanvasElement>> | null>(null);
+  if (!loaderRef.current) {
+    loaderRef.current = createScreenshotLoader<HTMLCanvasElement>({
+      onSuccess: (canvas, from) => {
+        setFrame(canvas);
+        setSample(from);
+        setResult(null);
+        setFreeTries([]);
+        setError(false);
+      },
+      onError: () => {
+        setError(true);
+      },
     });
+  }
+
+  const decodeBlobToCanvas = useCallback(async (blob: Blob): Promise<HTMLCanvasElement> => {
+    const bitmap = await createImageBitmap(blob);
+    try {
+      return toCanvas(bitmap, bitmap.width, bitmap.height);
+    } finally {
+      bitmap.close?.();
+    }
   }, []);
 
+  const loadBlob = useCallback(
+    (blob: Blob, from: Sample | null = null) => {
+      void loaderRef.current!.load(() => decodeBlobToCanvas(blob), from);
+    },
+    [decodeBlobToCanvas],
+  );
+
   const pickSample = useCallback(
-    async (next: Sample) => {
+    (next: Sample) => {
       model.cancel();
       setBusy(false);
-      const response = await fetch(next.image);
-      loadBlob(await response.blob(), next);
+      void loaderRef.current!.load(async () => {
+        const blob = await fetchGalleryBlob(next.image);
+        return decodeBlobToCanvas(blob);
+      }, next);
     },
-    [loadBlob, model],
+    [decodeBlobToCanvas, model],
   );
 
   useEffect(() => {
@@ -68,22 +95,26 @@ export function LivePage() {
     return () => document.removeEventListener("paste", onPaste);
   }, [loadBlob]);
 
-  const captureScreen = useCallback(async () => {
-    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-    try {
-      const video = document.createElement("video");
-      video.srcObject = stream;
-      video.muted = true;
-      await video.play();
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      setFrame(toCanvas(video, video.videoWidth, video.videoHeight));
-      setSample(null);
-      setResult(null);
-      setFreeTries([]);
-    } finally {
-      for (const track of stream.getTracks()) track.stop();
-    }
-  }, []);
+  const captureScreen = useCallback(() => {
+    if (!canCapture) return;
+    void loaderRef.current!.load(
+      async () => {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        try {
+          const video = document.createElement("video");
+          video.srcObject = stream;
+          video.muted = true;
+          await video.play();
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          return toCanvas(video, video.videoWidth, video.videoHeight);
+        } finally {
+          for (const track of stream.getTracks()) track.stop();
+        }
+      },
+      null,
+      { ignoreCancellation: true },
+    );
+  }, [canCapture]);
 
   /** A gallery chip: up to three tries scored against the known target, each drawn with its number. */
   const runChip = useCallback(
@@ -210,7 +241,7 @@ export function LivePage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <GhostButton onClick={() => fileRef.current?.click()}>{t("live.upload")}</GhostButton>
-            <GhostButton onClick={() => void captureScreen()}>{t("live.capture")}</GhostButton>
+            {canCapture ? <GhostButton onClick={captureScreen}>{t("live.capture")}</GhostButton> : null}
             <input
               ref={fileRef}
               type="file"
