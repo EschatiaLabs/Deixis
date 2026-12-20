@@ -45,7 +45,7 @@ Transformers.js WebGPU run. See `NOTES.md` for the upstream export gap.
 
 ## Colab demo check
 
-`tools/colab-build.sh` runs the builds and the 20-item ScreenSpot-Pro parity
+The Colab wrapper `tools/colab-build.sh` is not part of this checkout (there is no tracked `tools/` directory); it lives in the maintainers' working tree. Where available, it runs the builds and the 20-item ScreenSpot-Pro parity
 check on Colab instead of HF Jobs. Weight downloads and conversion happen on
 Colab; artifacts and parity predictions land in the same bucket under
 `deixis/demo-check/holo-3.1-0.8b/`. Each subcommand prints artifact sizes and
@@ -105,5 +105,5 @@ below bf16. ONNX q4f16 must also pass the WebGPU parity sample before publish.
 These checks do not download or run model weights:
 
 ```bash
-uv venv builds/.venv && uv pip install --python builds/.venv/bin/python -r builds/requirements.txt && bash -n builds/gguf.sh builds/mlx.sh tools/colab-build.sh && builds/.venv/bin/python -m pytest -q builds
+uv venv builds/.venv && uv pip install --python builds/.venv/bin/python -r builds/requirements.txt && bash -n builds/gguf.sh builds/mlx.sh && builds/.venv/bin/python -m pytest -q builds
 ```
