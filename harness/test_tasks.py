@@ -1,6 +1,6 @@
 """Box and drag tasks (--task) and the generic items file (--items).
 
-plan/SPEC-answers.md: box hit = IoU >= 0.5 (centre hit also reported), drag
+docs/answer-format.md: box hit = IoU >= 0.5 (centre hit also reported), drag
 hit = both endpoints inside their boxes (point targets: within 2% of width),
 and every task may answer {"not_found": true}.
 """
@@ -771,7 +771,7 @@ def test_main_drag_task_on_an_items_file(monkeypatch, tmp_path, capsys):
 
 
 # The baseline queue runs one task per run on the shared subset
-# (plan/BASELINES.md, "Subset and queue").
+# (harness/README.md#outside-baseline-models, "Subset and queue").
 SUBSET_IDS = ["d1", "b2", "n2", "c1", "b1", "n1", "c2"]
 
 

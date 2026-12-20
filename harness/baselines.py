@@ -3,9 +3,9 @@
 Each adapter maps the harness tasks (click, box, drag; not_found items run under click) onto the
 model's own documented grounding format and converts its answers to the harness 0-1000 integer
 grid, so the existing scoring in eval_screenspot_pro.py applies unchanged. Every prompt ends with
-the refusal line from plan/SPEC-refusal.md, unchanged, so every model has the same chance to say
+the refusal line from docs/answer-format.md, unchanged, so every model has the same chance to say
 not found. Models without a documented box or drag format get the shared plain-words wording
-(PLAIN_BOX_REQUEST / PLAIN_DRAG_REQUEST). Sources and the selection rule: plan/BASELINES.md.
+(PLAIN_BOX_REQUEST / PLAIN_DRAG_REQUEST). Sources and the selection rule: harness/README.md#outside-baseline-models.
 
 Selected by HARNESS_MODEL through adapter_for_model(). Hcompany (Holo-3.1, Holo2) and Deixis
 models return None and keep the default path in eval_screenspot_pro.py.
@@ -22,10 +22,10 @@ from typing import Any
 
 NOT_FOUND = "not_found"
 
-# plan/SPEC-refusal.md, verbatim. Appended to every adapter prompt.
+# docs/answer-format.md, verbatim. Appended to every adapter prompt.
 REFUSAL_LINE = ' * If the target is not visible on the screen, output {"not_found": true} instead.'
 
-# Shared wording for models with no documented box or drag format (plan/BASELINES.md).
+# Shared wording for models with no documented box or drag format (harness/README.md#outside-baseline-models).
 PLAIN_BOX_REQUEST = "Output the bounding box of the target as [x1, y1, x2, y2]."
 PLAIN_DRAG_REQUEST = "Output the drag as two points: start [x1, y1] and end [x2, y2]."
 
@@ -411,7 +411,7 @@ def _parse_infigui(answer: str, task: str, image_size: Sequence[int]) -> Any:
 # ---------------------------------------------------------------------------
 # Registry, keyed by the pinned HF id (HARNESS_MODEL). Hcompany/Holo2-8B is
 # intentionally absent: its documented contract is the harness's own prompt and
-# JSON point format, so it keeps the default path (plan/BASELINES.md).
+# JSON point format, so it keeps the default path (harness/README.md#outside-baseline-models).
 # ---------------------------------------------------------------------------
 
 ADAPTERS = {

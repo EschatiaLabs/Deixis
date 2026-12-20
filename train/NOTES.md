@@ -45,7 +45,7 @@ Chosen: `trl==1.19.0` SFTTrainer with `peft==0.22.0` LoRA on
 - Negatives (`data/negatives.py`, source `negatives`, column `negative_kind`)
   carry no geometry and are answered with `{"not_found": true}`. They count as
   targets in `has_target`, so a mix line `negatives: <weight>` is all they need.
-- Prompt modes (`plan/SPEC-refusal.md`): `--prompt-mode plain` (default, every
+- Prompt modes ([the answer and refusal specification](../docs/answer-format.md)): `--prompt-mode plain` (default, every
   existing run unchanged) and `--prompt-mode refusal`, which swaps
   GROUNDING_SCHEMA for REFUSAL_SCHEMA and adds the not_found line. Both are
   defined in `train/format.py` until the harness carries them; the refusal text

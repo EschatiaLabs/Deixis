@@ -162,7 +162,7 @@ def test_negative_answer_is_not_found():
     assert example["completion"] == [{"role": "assistant", "content": '{"not_found": true}'}]
 
 
-# plan/SPEC-refusal.md, written out as the spec states it.
+# docs/answer-format.md, written out as the spec states it.
 SPEC_REFUSAL_SCHEMA = {
     "anyOf": [
         fmt.harness.GROUNDING_SCHEMA,
@@ -266,7 +266,7 @@ def test_box_and_drag_prompts_are_one_english_line():
         assert text.endswith(f" Your target is:\n{target}")
     assert str(fmt.harness.BOX_SCHEMA) in fmt.prompt_text(target, task="box")
     assert str(fmt.harness.DRAG_SCHEMA) in fmt.prompt_text(target, task="drag")
-    # The refusal mode offers not_found on every task (plan/SPEC-answers.md).
+    # The refusal mode offers not_found on every task (docs/answer-format.md).
     for task in ("box", "drag"):
         refusal = fmt.prompt_text(target, prompt_mode="refusal", task=task)
         assert SPEC_REFUSAL_LINE in refusal

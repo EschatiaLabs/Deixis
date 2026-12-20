@@ -2,7 +2,7 @@
 
 Per language (de, en, ja, ko, tr, zh): 100 click and 100 box items drawn from items-all.jsonl,
 all 50 drag items, and all 60 not_found items of items-nf.jsonl (whose ids are all contained in
-items-all.jsonl). Seed 2027. Ids only: one {"id": ...} per line. Plan: plan/BASELINES.md.
+items-all.jsonl). Seed 2027. Ids only: one {"id": ...} per line. Plan: harness/README.md#outside-baseline-models.
 
 Usage: python build_subset.py <bench-out-v2-dir> [out]
 """

@@ -7,11 +7,11 @@ message, chat template applied with enable_thinking=False. A model trained on
 another format scores worse, so any change here must keep the identity tests
 in train/tests/test_format.py green.
 
-Two prompt modes (plan/SPEC-refusal.md): plain is the harness prompt, refusal
+Two prompt modes (docs/answer-format.md): plain is the harness prompt, refusal
 adds the not_found option. A negative record from data/negatives (negative_kind
 set) is answered with {"not_found": true}.
 
-The answer task comes from the record's action (plan/SPEC-answers.md): "box"
+The answer task comes from the record's action (docs/answer-format.md): "box"
 answers {"box": [X1, Y1, X2, Y2]} and "drag" answers {"start": ..., "end": ...}
 on the 0-1000 grid; anything else stays a click. Box and drag prompts are the
 harness build_prompt leads for those tasks; the click prompt is byte-identical
@@ -42,7 +42,7 @@ harness = _load_harness()
 build_prompt = harness.build_prompt
 PROMPT_MODES = ("plain", "refusal")
 
-# Spec: plan/SPEC-refusal.md. Move both to harness/eval_screenspot_pro.py
+# Spec: docs/answer-format.md. Move both to harness/eval_screenspot_pro.py
 # (build_prompt with prompt_mode) once lane/evals lands, and import them from there.
 REFUSAL_SCHEMA = {
     "anyOf": [
@@ -84,7 +84,7 @@ def prompt_text(instruction: str, prompt_mode: str = "plain", task: str = "click
 
 
 def record_task(record: dict[str, Any]) -> str:
-    """The answer task of a record (plan/SPEC-answers.md): its action when that
+    """The answer task of a record (docs/answer-format.md): its action when that
     is box or drag, else click."""
     action = record.get("action")
     return action if action in ("box", "drag") else "click"
@@ -119,7 +119,7 @@ def is_negative(record: dict[str, Any]) -> bool:
 
 def build_answer(record: dict[str, Any]) -> str | None:
     """The assistant target on the 0-1000 grid, picked by the record's action
-    (plan/SPEC-answers.md): {"box": [...]}, {"start": ..., "end": ...}, the
+    (docs/answer-format.md): {"box": [...]}, {"start": ..., "end": ...}, the
     harness {"x", "y"} click JSON, or {"not_found": true} for negatives."""
     if is_negative(record):
         return NOT_FOUND_ANSWER

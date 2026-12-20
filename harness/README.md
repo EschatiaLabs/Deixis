@@ -91,7 +91,7 @@ The default OSWorld-G run reproduces the official protocol, so its numbers are c
 - Hit rule: the official [evaluation/eval.py lines 44-87](https://github.com/xlang-ai/OSWorld-G/blob/daa6bd8e0e629f0917ad2984df930bf0bd967540/evaluation/eval.py#L44-L87) tests the click point against the annotation: bbox rows use an inclusive point-in-rectangle check (identical to the ScreenSpot-Pro rule, since Holo answers with a point rather than a box center), polygon rows use ray-casting point-in-polygon on the outline from the GitHub annotations. Records for polygon rows carry the outline in `polygon`. `--osworld-g-hit bbox` (`HARNESS_OSWORLD_G_HIT`) scores polygon rows by their bounding box instead (the parquet's `mimo_bbox`, the polygon envelope). The official script's refusal rule (a negative center point counts as abstaining) is replaced by the spec's absent-target rule described below.
 - The summary records both choices as `osworld_g_instructions` and `osworld_g_hit`.
 
-Refusal items follow `plan/SPEC-refusal.md`: an absent target is correct only when the answer is `{"not_found": true}`; any point is a wrong click. On present items a `not_found` answer is a miss and counts as a false refusal. Records for absent items carry `"target_present": false` and `"bbox_xyxy_pixels": null`; refusal answers carry `"not_found": true`.
+Refusal items follow [the answer and refusal specification](../docs/answer-format.md): an absent target is correct only when the answer is `{"not_found": true}`; any point is a wrong click. On present items a `not_found` answer is a miss and counts as a false refusal. Records for absent items carry `"target_present": false` and `"bbox_xyxy_pixels": null`; refusal answers carry `"not_found": true`.
 
 `--prompt-mode` / `HARNESS_PROMPT_MODE` selects the prompt. `plain` is the original H Company grounding prompt with `GROUNDING_SCHEMA` and keeps every existing run identical. `refusal` swaps in `REFUSAL_SCHEMA` (the grounding schema or `{"not_found": true}`) and adds one line offering the refusal option; the vLLM constrained decoding schema follows the mode.
 
@@ -111,8 +111,7 @@ python3 -m pytest -q test_scoring.py test_benchmarks.py
 
 ## Outside baseline models
 
-`baselines.py` holds prompt builders and answer parsers for the outside baseline models of
-plan/BASELINES.md (Qwen3-VL, GUI-Owl-1.5, UI-Venus-1.5, GTA1, InfiGUI-G1). `HARNESS_MODEL` selects
+`baselines.py` holds prompt builders and answer parsers for these outside baseline models (Qwen3-VL, GUI-Owl-1.5, UI-Venus-1.5, GTA1, InfiGUI-G1). `HARNESS_MODEL` selects
 the adapter by HF id; Holo and Deixis ids keep the default path above. Baseline runs need
 `baselines.py` uploaded next to `eval_screenspot_pro.py`; without it the script silently runs the
 default Holo path. Baseline runs use free-form decoding (no JSON schema) and do not combine with
