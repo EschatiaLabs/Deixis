@@ -235,7 +235,6 @@ def test_tracks_without_items_report_zero():
     assert report["which_one"]["overall"]["item_count"] == 0
     assert report["missing"] == 0
 
-
 def test_main_writes_score_json(tmp_path):
     items = [click_item(), *pair_items(), which_item()]
     preds = [
@@ -247,7 +246,7 @@ def test_main_writes_score_json(tmp_path):
     ]
     items_path = tmp_path / "items.jsonl"
     pred_path = tmp_path / "pred.jsonl"
-    out_path = tmp_path / "score.json"
+    out_path = tmp_path / "nested" / "reports" / "score.json"
     items_path.write_text("".join(json.dumps(item) + "\n" for item in items))
     pred_path.write_text("".join(json.dumps(row) + "\n" for row in preds))
     argv = ["--items", str(items_path), "--pred", str(pred_path), "--out", str(out_path)]

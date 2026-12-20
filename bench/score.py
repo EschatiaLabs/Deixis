@@ -257,6 +257,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     report = score(items, preds)
     text = json.dumps(report, ensure_ascii=False, indent=2)
     if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text + "\n", encoding="utf-8")
     print(text)
     return 0
