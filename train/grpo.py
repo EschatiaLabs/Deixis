@@ -3,7 +3,7 @@
 Samples num_generations clicks per prompt on the harness prompt format and
 scores them with the click rewards in train/rewards.py: --reward binary,
 shaped (the original reward) or gauss, or --refusal-reward for
-plan/SPEC-refusal.md. Groups with no signal are dropped (DAPO dynamic
+docs/answer-format.md. Groups with no signal are dropped (DAPO dynamic
 sampling: all-hit or all-miss for the binary reward, all-equal rewards for
 the continuous ones), --prompt-filter keeps the records of a pass@8
 selection, and --vista-views builds each group from crop views of one screen
@@ -74,10 +74,10 @@ from .sft import (
 )
 
 
-# The refusal prompt and schema of plan/SPEC-refusal.md live in train/format.py,
+# The refusal prompt and schema of docs/answer-format.md live in train/format.py,
 # shared with sft.py; every GRPO prompt is built through format.build_messages.
 def is_absent_target(record: dict[str, Any]) -> bool:
-    """An absent target (plan/SPEC-refusal.md): a negative record or a not_found answer."""
+    """An absent target (docs/answer-format.md): a negative record or a not_found answer."""
     return is_negative(record) or build_answer(record) == NOT_FOUND_ANSWER
 
 
@@ -109,7 +109,7 @@ def parse_args(argv=None) -> argparse.Namespace:
         help="click reward: binary hit or miss, shaped (hit plus distance term, the original one) or Gaussian",
     )
     parser.add_argument(
-        "--refusal-reward", action="store_true", help="plan/SPEC-refusal.md reward; replaces the click and format rewards"
+        "--refusal-reward", action="store_true", help="docs/answer-format.md reward; replaces the click and format rewards"
     )
     parser.add_argument(
         "--refusal-click-mode",

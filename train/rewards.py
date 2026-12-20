@@ -17,7 +17,7 @@ ClickRewardConfig.mode selects the value of a scored click (--reward):
   the radius for both). The hit is then only a metric.
 
 0.0 for unparseable output; a separate format reward checks parseability.
-make_refusal_reward scores the not_found answers of plan/SPEC-refusal.md;
+make_refusal_reward scores the not_found answers of docs/answer-format.md;
 its click_mode picks how a click on a present target is scored (default binary).
 
 Dynamic sampling (DAPO): a prompt whose group carries no signal is dropped by
@@ -298,7 +298,7 @@ def make_click_reward(config: ClickRewardConfig, tracker: DynamicSamplingTracker
 def make_refusal_reward(
     config: ClickRewardConfig, tracker: DynamicSamplingTracker, *, click_mode: str = "binary"
 ):
-    """TRL reward func for plan/SPEC-refusal.md, replacing the click and format rewards.
+    """TRL reward func for docs/answer-format.md, replacing the click and format rewards.
 
     Present target: a click is scored by click_score in click_mode (binary:
     hit +1, miss 0; shaped and gauss give a near miss partial credit),

@@ -1,6 +1,6 @@
 """Baseline adapters (harness/baselines.py) and their hooks in eval_screenspot_pro.py.
 
-Prompts and answers come from each model's card or repo examples (plan/BASELINES.md
+Prompts and answers come from each model's card or repo examples (harness/README.md#outside-baseline-models
 has the URLs); no model runs here. The byte-identity test pins the Holo/Deixis
 prompts to the exact strings the harness produced before the adapters existed.
 """

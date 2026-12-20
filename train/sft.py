@@ -69,7 +69,7 @@ def parse_args(argv=None) -> argparse.Namespace:
         "--prompt-mode",
         choices=PROMPT_MODES,
         default="plain",
-        help="refusal adds the not_found option to every prompt (plan/SPEC-refusal.md)",
+        help="refusal adds the not_found option to every prompt (docs/answer-format.md)",
     )
     parser.add_argument("--lora-rank", type=int, default=16)
     parser.add_argument("--lora-alpha", type=int, default=32)

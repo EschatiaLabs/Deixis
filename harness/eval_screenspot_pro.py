@@ -149,7 +149,7 @@ GROUNDING_SCHEMA = {
     "type": "object",
 }
 
-# plan/SPEC-refusal.md: the refusal mode offers {"not_found": true} as an
+# docs/answer-format.md: the refusal mode offers {"not_found": true} as an
 # alternative answer for targets that are not visible on the screen.
 NOT_FOUND_SCHEMA = {
     "properties": {
@@ -161,7 +161,7 @@ NOT_FOUND_SCHEMA = {
 }
 REFUSAL_SCHEMA = {"anyOf": [GROUNDING_SCHEMA, NOT_FOUND_SCHEMA]}
 
-# plan/SPEC-answers.md: box and drag answers on the same 0..1000 grid.
+# docs/answer-format.md: box and drag answers on the same 0..1000 grid.
 BOX_SCHEMA = {
     "properties": {
         "box": {
@@ -203,7 +203,7 @@ TASK_LEADS = {
     "drag": "Localize an element on the GUI image according to the provided target and output the drag start and end positions.",
 }
 BOX_IOU_THRESHOLD = 0.5
-# plan/SPEC-answers.md: a drag endpoint with a point target counts as hit
+# docs/answer-format.md: a drag endpoint with a point target counts as hit
 # within 2% of the image width.
 DRAG_POINT_TOLERANCE_FRACTION = 0.02
 
@@ -444,7 +444,7 @@ def drag_endpoint_hit(
     image_size: Sequence[int | float],
 ) -> bool:
     """Score one drag endpoint: inside a box target, or within 2% of the image
-    width of a point target (plan/SPEC-answers.md)."""
+    width of a point target (docs/answer-format.md)."""
     if target is None:
         return False
     if len(target) == 4:
@@ -1629,7 +1629,7 @@ def make_record(
 def make_task_record(
     example: dict[str, Any], answer: str, task: str, adapter: Any = None
 ) -> dict[str, Any]:
-    """Score a box or drag answer per plan/SPEC-answers.md.
+    """Score a box or drag answer per docs/answer-format.md.
 
     Box: hit at IoU >= 0.5 with the target box. Drag: hit when the start lands
     in the start box and the end in the end box. Absent targets score like the
@@ -2110,7 +2110,7 @@ def record_unparseable(record: dict[str, Any]) -> bool:
 
 
 def refusal_metrics(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """Refusal scoring per plan/SPEC-refusal.md: accuracy on present items,
+    """Refusal scoring per docs/answer-format.md: accuracy on present items,
     refusal accuracy on absent items, false-refusal rate on present items, and
     unparseable counts. Absent items have no box, so near-miss skips them."""
     present = [record for record in records if record.get("target_present", True)]
@@ -2158,7 +2158,7 @@ def box_record_centre_hit(record: dict[str, Any]) -> bool:
 
 
 def box_task_metrics(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """Box-run summary per plan/SPEC-answers.md: the IoU >= 0.5 rate and the
+    """Box-run summary per docs/answer-format.md: the IoU >= 0.5 rate and the
     target-centre hit rate over present items."""
     present = [record for record in records if record.get("target_present", True)]
     if not present:
@@ -2176,7 +2176,7 @@ def box_task_metrics(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
 
 
 def drag_task_metrics(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """Drag-run summary per plan/SPEC-answers.md: the both-endpoints hit rate
+    """Drag-run summary per docs/answer-format.md: the both-endpoints hit rate
     and the per-endpoint rates over present items."""
     present = [record for record in records if record.get("target_present", True)]
     if not present:

@@ -17,9 +17,9 @@ Predictions (``--pred``, one JSON object per line) carry ``id``,
 ``raw_answer``, ``prediction_normalized`` (the click point on the 0-1000
 grid, or null) and ``correct`` (the producer's own verdict, ignored here).
 A refusal is a ``"not_found": true`` field or a ``{"not_found": true}``
-raw answer (plan/SPEC-refusal.md).
+raw answer (docs/answer-format.md).
 
-Scoring (plan/SPEC-refusal.md):
+Scoring (docs/answer-format.md):
 
 - Present target (click, which_one, pair base copy): a point inside the box
   is a hit; a refusal is a false refusal; an unparseable answer is a miss.
