@@ -45,37 +45,29 @@ Transformers.js WebGPU run. See `NOTES.md` for the upstream export gap.
 
 ## Colab demo check
 
-`tools/colab-build.sh` runs the builds and the 20-item ScreenSpot-Pro parity
-check on Colab instead of HF Jobs. Weight downloads and conversion happen on
-Colab; artifacts and parity predictions land in the same bucket under
-`deixis/demo-check/holo-3.1-0.8b/`. Each subcommand prints artifact sizes and
-stops the session. `--dry-run` prints the exact remote command without
-touching Colab.
+The maintainers run this check on Colab. They use a private script,
+`tools/colab-build.sh`, for it. That script is not in this repository, so a
+fresh clone cannot run it. You do not need it for the local checks below.
 
-```bash
-export HF_TOKEN=...   # uploaded to the job by tools/colab-job.sh
-tools/colab-build.sh gguf          # CPU high-mem: Q4_K_M, Q8_0, mmproj
-tools/colab-build.sh onnx          # CPU high-mem: ONNX q4f16 + fp16 companions
-tools/colab-build.sh parity-gguf   # L4: llama-server Q8_0 + mmproj vs bf16 rows
-tools/colab-build.sh parity-onnx   # CPU high-mem: onnxruntime q4f16 vs bf16 rows
-tools/colab-build.sh parity-onnx-matrix  # CPU high-mem: cap/quantization matrix
-```
+In that workflow, the GGUF and ONNX builds run on Colab instead of HF Jobs.
+Weight downloads and conversion happen on Colab. Artifacts and parity
+predictions go to the same bucket under `deixis/demo-check/holo-3.1-0.8b/`.
 
-The matrix subcommand measures the two mixed causes of the q4f16 parity gap
-separately. In one CPU high-mem session it runs the bf16 transformers CPU
-reference and the all-q4f16, vision+embed fp16, and all-fp16 ONNX variants on
-the 20 items at 2073600 pixels, then writes `summary.json` with hits and mean
-point distance per variant against the capped bf16 reference. It needs the
-fp16 graphs in the bucket, so run `onnx` first; the job fails fast otherwise.
-Each variant runs in its own process and logs peak RSS per item.
-
-The parity subcommands answer the 20 ids picked by `builds/parity_items.py`
-from `harness/subsets/sspro_400.json` with the harness prompt, then compare
+The parity check answers the 20 ids picked by `builds/parity_items.py` from
+`harness/subsets/sspro_400.json` with the harness prompt. It then compares
 hits and point distance against the same ids in `runs/full/out.jsonl` with
-`builds/parity.py`. The llama.cpp run uses the pinned commit with CUDA and the
-harness JSON schema constraint; the ONNX run drives the three graphs with
-onnxruntime on CPU, one token per decoder call (the exported DeltaNet step is
-seq_len=1 only, per Mobius's integration test).
+`builds/parity.py`. The llama.cpp run uses the pinned commit with CUDA and
+the harness JSON schema. The ONNX run uses onnxruntime on CPU and drives the
+three graphs with one token per decoder call. The exported DeltaNet step
+takes one token at a time (seq_len=1), as in Mobius's integration test.
+
+The matrix check measures the two causes of the q4f16 parity gap apart. In
+one CPU high-mem session it runs the bf16 transformers CPU reference and the
+all-q4f16, vision+embed fp16, and all-fp16 ONNX variants on the 20 items at
+2073600 pixels. It writes `summary.json` with hits and mean point distance
+per variant against the capped bf16 reference. It needs the fp16 graphs in
+the bucket first, so the ONNX build runs before it. Each variant runs in its
+own process and logs peak RSS per item.
 
 For the browser check, serve `builds/webgpu-test/index.html` next to the
 synced ONNX directory and open it with `?model=<url>`; the page loads the
@@ -105,5 +97,5 @@ below bf16. ONNX q4f16 must also pass the WebGPU parity sample before publish.
 These checks do not download or run model weights:
 
 ```bash
-uv venv builds/.venv && uv pip install --python builds/.venv/bin/python -r builds/requirements.txt && bash -n builds/gguf.sh builds/mlx.sh tools/colab-build.sh && builds/.venv/bin/python -m pytest -q builds
+uv venv builds/.venv && uv pip install --python builds/.venv/bin/python -r builds/requirements.txt && bash -n builds/gguf.sh builds/mlx.sh && builds/.venv/bin/python -m pytest -q builds
 ```
