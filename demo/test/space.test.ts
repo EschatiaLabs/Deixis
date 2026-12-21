@@ -9,6 +9,17 @@ describe("event stream parser", () => {
     expect(JSON.parse(events[1].data)[0].answer).toEqual({ x: 1, y: 2 });
   });
 
+  test("reads complete and error events with CRLF line endings", () => {
+    const payload = '[{"answer": {"x": 1, "y": 2}, "raw": "line\\r\\n", "gpu_seconds": 0.5}]';
+    const lf = `event: complete\ndata: ${payload}\n\nevent: error\ndata: "boom"  \n\n`;
+    const crlf = lf.replaceAll("\n", "\r\n");
+    expect(parseEventStream(crlf)).toEqual(parseEventStream(lf));
+    expect(parseEventStream(crlf)).toEqual([
+      { event: "complete", data: payload },
+      { event: "error", data: '"boom"  ' },
+    ]);
+  });
+
   test("keeps the error payload", () => {
     const events = parseEventStream('event: error\ndata: "boom"\n\n');
     expect(events).toEqual([{ event: "error", data: '"boom"' }]);
