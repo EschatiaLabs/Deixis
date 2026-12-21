@@ -14,8 +14,12 @@ Items (``--items``, one JSON object per line) share the fields ``id``,
   named member's box, the only box that counts as a hit.
 
 Predictions (``--pred``, one JSON object per line) carry ``id``,
-``raw_answer``, ``prediction_normalized`` (the click point on the 0-1000
-grid, or null) and ``correct`` (the producer's own verdict, ignored here).
+``raw_answer`` (the model's 0-1000 coordinates as JSON ``x`` and ``y``),
+``prediction_normalized`` (a two-number click point on the 0-1 scale, or null)
+and ``correct`` (the producer's own verdict, ignored here).
+Legacy ``prediction_normalized`` points with ``max(point) > 1`` are accepted
+as already on the 0-1000 grid. Points with ``max(point) <= 1`` are rescaled
+by multiplying both coordinates by 1000.
 A refusal is a ``"not_found": true`` field or a ``{"not_found": true}``
 raw answer (docs/answer-format.md).
 

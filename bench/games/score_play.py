@@ -5,10 +5,13 @@ inside any of its `targets` boxes (the solver's optimal moves). A refusal is
 wrong: every play position has at least one best move. Missing predictions
 count as wrong. Prints accuracy overall and per game and language.
 
-Prediction format is the harness one (see bench/score.py): each line carries
-``id``, ``raw_answer`` and ``prediction_normalized`` (the click point on the
-0-1000 grid, or null); a refusal is a ``not_found`` field or a
-``{"not_found": true}`` raw answer.
+Prediction records use the harness format (see bench/score.py). Each line
+carries ``id``, ``raw_answer`` (the model's 0-1000 coordinates as JSON ``x``
+and ``y``), and ``prediction_normalized`` (a two-number click point on the
+0-1 scale, or null). Legacy ``prediction_normalized`` points with
+``max(point) > 1`` are accepted as already on the 0-1000 grid. Points with
+``max(point) <= 1`` are rescaled by multiplying both coordinates by 1000.
+A refusal is a ``not_found`` field or a ``{"not_found": true}`` raw answer.
 """
 
 from __future__ import annotations
