@@ -2,7 +2,7 @@
 # sdk_version and spaces itself. The pins are the harness runtime
 # (harness/eval_screenspot_pro.py RUNTIME_REQUIREMENTS, train/requirements.txt);
 # torchvision is required by the Qwen3.5 processor.
-transformers==5.27.0
+transformers==5.27.1
 torch
 torchvision
 accelerate==1.16.0
