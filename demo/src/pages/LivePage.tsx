@@ -32,7 +32,7 @@ export function LivePage() {
   const [task, setTask] = useState<Task>("click");
   const [busy, setBusy] = useState(false);
   const waiting = useSlow(busy);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"model" | "image" | null>(null);
   const [result, setResult] = useState<FrameResult | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const engineNote = useEngineNote();
@@ -50,10 +50,10 @@ export function LivePage() {
         setSample(from);
         setResult(null);
         setFreeTries([]);
-        setError(false);
+        setError(null);
       },
       onError: () => {
-        setError(true);
+        setError("image");
       },
     });
   }
@@ -123,7 +123,7 @@ export function LivePage() {
       setRequest(chip.instruction);
       setTask(chip.task);
       setBusy(true);
-      setError(false);
+      setError(null);
       const started = performance.now();
       let last = { engine: "server" as "browser" | "server", ms: 0, raw: "" };
       const draw = (tries: (FrameTry & { answer: Answer })[], done: boolean) => {
@@ -169,7 +169,7 @@ export function LivePage() {
           latencyMs: performance.now() - started,
         });
       } catch (err) {
-        if (!(err instanceof CancelledError)) setError(true);
+        if (!(err instanceof CancelledError)) setError("model");
       } finally {
         setBusy(false);
       }
@@ -181,7 +181,7 @@ export function LivePage() {
     const text = request.trim();
     if (!frame || !text || busy || !model.active) return;
     setBusy(true);
-    setError(false);
+    setError(null);
     const started = performance.now();
     try {
       const res = await model.ask(frame, text, task, { screen: true, sampling });
@@ -220,7 +220,7 @@ export function LivePage() {
         latencyMs: performance.now() - started,
         error: err instanceof Error ? err.message : String(err),
       });
-      setError(true);
+      setError("model");
     } finally {
       setBusy(false);
     }
@@ -343,7 +343,9 @@ export function LivePage() {
           ) : null}
         </div>
         {error || busy ? (
-          <p className={`text-sm ${error ? "text-ink" : "text-accent"}`}>{error ? t("status.error") : t(waiting ? "status.waiting" : "status.thinking")}</p>
+          <p className={`text-sm ${error ? "text-ink" : "text-accent"}`}>
+            {error ? t(error === "image" ? "live.imageError" : "status.error") : t(waiting ? "status.waiting" : "status.thinking")}
+          </p>
         ) : null}
       </aside>
     </div>
