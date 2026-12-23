@@ -4,7 +4,7 @@ export type UiLang = "en" | "tr" | "de";
 
 const LANGS: UiLang[] = ["en", "tr", "de"];
 
-const STRINGS = {
+export const STRINGS = {
   en: {
     "turn.miss": "Deixis missed",
     "turn.notFound": "Deixis found no target",
@@ -88,6 +88,7 @@ const STRINGS = {
     "engine.noWebgpu": "No WebGPU in this browser, answers come from the server",
     "engine.only08": "Deixis-4B runs on the server",
     "live.samples": "Samples",
+    "live.imageError": "The image could not be loaded",
     "live.tryAgain": "Try again",
     "run.start": "Start",
     "run.stop": "Stop",
@@ -182,6 +183,7 @@ const STRINGS = {
     "engine.noWebgpu": "Bu tarayıcıda WebGPU yok, yanıtlar sunucudan geliyor",
     "engine.only08": "Deixis-4B sunucuda çalışır",
     "live.samples": "Örnekler",
+    "live.imageError": "Görüntü yüklenemedi",
     "live.tryAgain": "Tekrar dene",
     "run.start": "Başlat",
     "run.stop": "Durdur",
@@ -276,6 +278,7 @@ const STRINGS = {
     "engine.noWebgpu": "Kein WebGPU in diesem Browser, Antworten kommen vom Server",
     "engine.only08": "Deixis-4B läuft auf dem Server",
     "live.samples": "Beispiele",
+    "live.imageError": "Das Bild konnte nicht geladen werden",
     "live.tryAgain": "Nochmal",
     "run.start": "Start",
     "run.stop": "Stopp",
