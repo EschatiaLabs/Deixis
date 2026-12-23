@@ -35,10 +35,10 @@ export class CancelledError extends Error {
 
 export function parseEventStream(text: string): { event: string; data: string }[] {
   const events: { event: string; data: string }[] = [];
-  for (const block of text.split("\n\n")) {
+  for (const block of text.split(/\r?\n\r?\n/)) {
     let event = "";
     let data = "";
-    for (const line of block.split("\n")) {
+    for (const line of block.split(/\r?\n/)) {
       if (line.startsWith("event: ")) event = line.slice("event: ".length);
       else if (line.startsWith("data: ")) data = line.slice("data: ".length);
     }
