@@ -10,9 +10,9 @@ import { LivePage } from "../pages/LivePage";
 import { CreditsPage } from "../pages/CreditsPage";
 
 function LangSwitcher() {
-  const { lang, setLang } = useI18n();
+  const { lang, setLang, t } = useI18n();
   return (
-    <div className="flex items-center rounded-full border border-line p-0.5" role="group" aria-label="Language">
+    <div className="flex items-center rounded-full border border-line p-0.5" role="group" aria-label={t("nav.language")}>
       {LANGS.map((code) => (
         <button
           key={code}
@@ -48,7 +48,7 @@ function Header() {
             {t("beta.tag")}
           </span>
         </div>
-        <nav className="flex items-center gap-1 max-sm:order-last max-sm:w-full max-sm:-mx-3" aria-label="Main">
+        <nav className="flex items-center gap-1 max-sm:order-last max-sm:w-full max-sm:-mx-3" aria-label={t("nav.main")}>
           {nav.map((item) => (
             <a
               key={item.path}
@@ -94,7 +94,7 @@ function Footer() {
           <Wordmark className="text-base" />
           <span className="font-mono text-[11px] uppercase tracking-[0.1em]">{t("beta.tag")}</span>
         </div>
-        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:ml-auto" aria-label="Footer">
+        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:ml-auto" aria-label={t("nav.footer")}>
           <a href="https://deixisai.com" className="transition-colors hover:text-ink max-sm:py-2">
             deixisai.com
           </a>
@@ -124,21 +124,28 @@ function Routed() {
   );
 }
 
+function SkipLink() {
+  const { t } = useI18n();
+  return (
+    <a
+      href="#main"
+      onClick={(event) => {
+        event.preventDefault();
+        document.getElementById("main")?.focus();
+      }}
+      className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-paper"
+    >
+      {t("nav.skip")}
+    </a>
+  );
+}
+
 export function App() {
   return (
     <I18nProvider>
       <ModelProvider>
         <div className="flex min-h-[100dvh] flex-col">
-          <a
-            href="#main"
-            onClick={(event) => {
-              event.preventDefault();
-              document.getElementById("main")?.focus();
-            }}
-            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-paper"
-          >
-            Skip to content
-          </a>
+          <SkipLink />
           <Header />
           <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-6 sm:py-12">
             <Routed />
