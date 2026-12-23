@@ -1,6 +1,6 @@
 # Deixis data pipeline
 
-This lane pins and normalizes the 14 sources from `CLICKER-0.8B.md` section 4. The output record is:
+This lane pins and normalizes the training sources listed in [`sources.yaml`](sources.yaml). The output record is:
 
 ```text
 {id, source, image_ref, image_sha, image_wh, instruction, bbox_xyxy, point,
