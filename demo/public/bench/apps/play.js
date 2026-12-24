@@ -28,6 +28,12 @@
     } catch (e) {}
   }
   var theme = query.get("theme");
+  // Keep the same strings object captured by common.js and each game's renderer.
+  window.deixisSetLocale = function (nextLang, strings) {
+    Object.assign(window.DEIXIS_STRINGS, strings);
+    window.DEIXIS_LOCALE = nextLang;
+    window.dispatchEvent(new Event("deixis-locale"));
+  };
   if (theme) document.documentElement.setAttribute("data-theme", theme);
   if (query.get("play") !== "1") return;
   var style = document.createElement("style");
