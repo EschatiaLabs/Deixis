@@ -47,15 +47,16 @@ def group_of(record: dict[str, Any]) -> str:
     return str(record.get("task", "click"))
 
 
-def score_subset(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
+def score_subset(records: Sequence[dict[str, Any]], *, missing_count: int = 0) -> dict[str, Any]:
+    total = len(records) + missing_count
     groups: dict[str, list[dict[str, Any]]] = {}
     for record in records:
         groups.setdefault(group_of(record), []).append(record)
     summary: dict[str, Any] = {
         "item_count": len(records),
         "accuracy": (
-            sum(int(record["correct"]) for record in records) / len(records)
-            if records
+            sum(int(record["correct"]) for record in records) / total
+            if total
             else None
         ),
         "groups": {
@@ -90,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     if not kept:
         raise SystemExit(f"No records of {args.jsonl} are in the subset {args.subset}.")
 
-    summary = score_subset(kept)
+    summary = score_subset(kept, missing_count=len(missing))
     summary["subset"] = str(args.subset)
     summary["predictions"] = str(args.jsonl)
     summary["subset_size"] = len(ids)

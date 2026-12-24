@@ -106,11 +106,26 @@ def test_subset_score_groups_and_missing(tmp_path, capsys):
     assert summary["item_count"] == 5
     assert summary["subset_size"] == 6
     assert summary["missing_ids"] == 1
-    assert summary["accuracy"] == 0.6
+    assert summary["accuracy"] == 0.5
     assert summary["groups"]["click"]["accuracy"] == 0.5
     assert summary["groups"]["box"]["accuracy"] == 1.0
     assert summary["groups"]["drag"]["accuracy"] == 0.0
     assert summary["groups"]["not_found"]["accuracy"] == 1.0
     line = out.splitlines()[0]
-    assert line.startswith("DXB2-BASELINE items=5/6 accuracy=60.0%")
+    assert line.startswith("DXB2-BASELINE items=5/6 accuracy=50.0%")
     assert "missing=1" in line
+
+
+def test_subset_accuracy_includes_unanswered_items(tmp_path, capsys):
+    subset = write_items(tmp_path / "subset.jsonl", [{"id": "a"}, {"id": "b"}])
+    predictions = tmp_path / "predictions.jsonl"
+    for found, accuracy in (([record("a")], 0.5), ([record("a"), record("b")], 1.0)):
+        write_items(predictions, found)
+        assert subset_score.main([str(predictions), str(subset)]) == 0
+        line, json_output = capsys.readouterr().out.split("\n", 1)
+        summary = json.loads(json_output)
+        assert f"items={len(found)}/2 accuracy={accuracy:.1%}" in line
+        assert f"missing={2 - len(found)}" in line
+        assert summary["accuracy"] == accuracy
+        assert summary["missing_ids"] == 2 - len(found)
+        assert summary["groups"]["click"]["accuracy"] == 1.0
