@@ -38,6 +38,8 @@ python3 -m pytest -q bench/test_score.py bench/games/test_score_play.py  # bench
 
 ## Good to know
 
+- **No paid bounties.** Eschatia Labs is a non-profit. We don't offer paid bounties or paid work for contributions, and requests for payment are closed automatically.
+
 - Keep `harness/eval_screenspot_pro.py:build_prompt` output character for character. The models were trained on that exact text.
 - Do not change scoring, item files or subsets in a way that changes published numbers without an issue first. If a change does move a number, show the before and after in the pull request.
 - New public data sources go in `data/sources.yaml` with their license, and must pass `data/decontam.py` against every evaluation benchmark.
