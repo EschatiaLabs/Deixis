@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSlow } from "../app/useSlow";
 import { useI18n } from "../app/i18n";
 import { setParam, useRoute } from "../app/router";
+import { readPref, writePref } from "../app/storage";
 import { BenchFrame, type BenchFrameHandle } from "../components/BenchFrame";
 import { EmptyFrame, FrozenFrame, type FrameResult } from "../components/FrozenFrame";
 import { GhostButton, PrimaryButton, SegmentedControl } from "../components/controls";
@@ -31,11 +32,11 @@ export const GAME_NAMES: Record<AdversarialGame | "mines", string> = {
 
 /** Who starts, remembered per game and mode. */
 function storedFirst(game: string, mode: string): First {
-  return localStorage.getItem(`deixis-first-${game}-${mode}`) === "other" ? "other" : "person";
+  return readPref(`deixis-first-${game}-${mode}`) === "other" ? "other" : "person";
 }
 
 function storedLevel(): Level {
-  const level = localStorage.getItem("deixis-level");
+  const level = readPref("deixis-level");
   return level === "easy" || level === "hard" ? level : "medium";
 }
 
@@ -123,13 +124,13 @@ export function GamePage({ game }: { game: AdversarialGame }) {
   };
 
   const switchFirst = (next: First) => {
-    localStorage.setItem(`deixis-first-${game}-${mode}`, next);
+    writePref(`deixis-first-${game}-${mode}`, next);
     setFirstState(next);
     newGame(next);
   };
 
   const switchLevel = (next: Level) => {
-    localStorage.setItem("deixis-level", next);
+    writePref("deixis-level", next);
     setLevelState(next);
     newGame();
   };

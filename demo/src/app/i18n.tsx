@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { readPref, writePref } from "./storage";
 
 export type UiLang = "en" | "tr" | "de";
 
@@ -318,7 +319,7 @@ function initialLang(): UiLang {
   const params = new URLSearchParams((location.hash.split("?")[1] ?? ""));
   const fromUrl = params.get("lang");
   if (fromUrl === "en" || fromUrl === "tr" || fromUrl === "de") return fromUrl;
-  const saved = localStorage.getItem("deixis-lang");
+  const saved = readPref("deixis-lang");
   if (saved === "en" || saved === "tr" || saved === "de") return saved;
   return "en";
 }
@@ -329,7 +330,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
   }, [lang]);
   const setLang = (next: UiLang) => {
-    localStorage.setItem("deixis-lang", next);
+    writePref("deixis-lang", next);
     setLangState(next);
   };
   const t = (key: StringKey, values: Record<string, string | number> = {}) => {
