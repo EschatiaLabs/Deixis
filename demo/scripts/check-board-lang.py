@@ -8,10 +8,10 @@ Set PLAYWRIGHT_CHANNEL=msedge to use an installed Microsoft Edge instead.
 import json
 import os
 import sys
+from functools import partial
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-
 
 SNAPSHOT = """() => {
   const doc = document.querySelector('iframe').contentDocument;
@@ -74,7 +74,7 @@ def check(base_url: str) -> None:
                         assert page.url == url, f"{game}: mode or route changed"
                     # An older locale request must not overwrite a later selection.
                     delayed = []
-                    page.route("**/bench/locales/tr.json", lambda route: delayed.append(route))
+                    page.route("**/bench/locales/tr.json", partial(list.append, delayed))
                     switcher = page.locator("header [role=group]")
                     with page.expect_request("**/bench/locales/tr.json"):
                         switcher.get_by_role("button", name="tr", exact=True).click()
