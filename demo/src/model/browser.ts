@@ -55,6 +55,8 @@ export class BrowserEngine {
   }
 
   private onReply(reply: WorkerReply) {
+    // A load update names its folder; one from a build the visitor has switched away from is stale.
+    if ("folder" in reply && (!this.state.model || reply.folder !== BROWSER_MODELS[this.state.model])) return;
     if (reply.type === "progress") {
       this.set({ ...this.state, status: "loading", loaded: reply.loaded, total: reply.total, cached: reply.cached });
     } else if (reply.type === "ready") {
