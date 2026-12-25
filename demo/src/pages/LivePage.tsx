@@ -4,6 +4,7 @@ import { useI18n } from "../app/i18n";
 import { EmptyFrame, FrozenFrame, type FrameResult, type FrameTry } from "../components/FrozenFrame";
 import { useEngineNote } from "../components/Settings";
 import { hitOn, runTries, samplingFor, type Sampling } from "../model/attempts";
+import { createFreeRetryHistory } from "../model/free-retries";
 import { SAMPLES, scoreChip, type Sample, type SampleChip } from "../model/samples";
 import { createScreenshotLoader, fetchGalleryBlob, supportsDisplayCapture } from "../model/screenshot";
 import { GhostButton, PrimaryButton, SegmentedControl } from "../components/controls";
@@ -40,6 +41,11 @@ export function LivePage() {
   const [sample, setSample] = useState<Sample | null>(null);
   // Tries of the free request so far: "Try again" adds a sampled one.
   const [freeTries, setFreeTries] = useState<FrameTry[]>([]);
+  const retryHistory = useRef(createFreeRetryHistory<HTMLCanvasElement>());
+  const resetFreeTries = useCallback(() => {
+    retryHistory.current.reset();
+    setFreeTries([]);
+  }, []);
 
   const canCapture = supportsDisplayCapture();
   const loaderRef = useRef<ReturnType<typeof createScreenshotLoader<HTMLCanvasElement>> | null>(null);
@@ -49,7 +55,7 @@ export function LivePage() {
         setFrame(canvas);
         setSample(from);
         setResult(null);
-        setFreeTries([]);
+        resetFreeTries();
         setError(null);
       },
       onError: () => {
@@ -120,6 +126,7 @@ export function LivePage() {
   const runChip = useCallback(
     async (chip: SampleChip) => {
       if (!frame || !sample || busy || !model.active) return;
+      resetFreeTries();
       setRequest(chip.instruction);
       setTask(chip.task);
       setBusy(true);
@@ -174,12 +181,14 @@ export function LivePage() {
         setBusy(false);
       }
     },
-    [busy, engineNote, frame, model, sample, t],
+    [busy, engineNote, frame, model, resetFreeTries, sample, t],
   );
 
   const run = useCallback(async (sampling?: Sampling) => {
     const text = request.trim();
     if (!frame || !text || busy || !model.active) return;
+    const finish = retryHistory.current.begin({ frame, instruction: text, task }, !!sampling);
+    if (!finish) return;
     setBusy(true);
     setError(null);
     const started = performance.now();
@@ -196,7 +205,8 @@ export function LivePage() {
         latencyMs: performance.now() - started,
       });
       // A new request starts over; "Try again" (sampling) adds to the tries of the same one.
-      const tries = sampling ? [...freeTries, { answer: res.answer as Answer, hit: null }] : [{ answer: res.answer as Answer, hit: null }];
+      const tries = finish({ answer: res.answer as Answer, hit: null });
+      if (!tries) return;
       setFreeTries(tries);
       setResult({
         image: frame,
@@ -224,7 +234,7 @@ export function LivePage() {
     } finally {
       setBusy(false);
     }
-  }, [busy, engineNote, frame, freeTries, model, request, task]);
+  }, [busy, engineNote, frame, model, request, task]);
 
   useEffect(() => () => model.cancel(), [model.cancel]);
 
@@ -316,7 +326,10 @@ export function LivePage() {
           <textarea
             id="live-request"
             value={request}
-            onChange={(event) => setRequest(event.target.value)}
+            onChange={(event) => {
+              if (event.target.value !== request) resetFreeTries();
+              setRequest(event.target.value);
+            }}
             placeholder={t("live.requestExample")}
             rows={3}
             className="w-full rounded-xl border border-line bg-wash px-3.5 py-2.5 text-base text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent sm:text-sm"
@@ -326,7 +339,10 @@ export function LivePage() {
           <SegmentedControl
             label={t("live.request")}
             value={task}
-            onChange={(next) => setTask(next)}
+            onChange={(next) => {
+              if (next !== task) resetFreeTries();
+              setTask(next);
+            }}
             options={[
               { value: "click" as Task, label: t("live.task.point") },
               { value: "box" as Task, label: t("live.task.box") },
