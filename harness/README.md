@@ -4,41 +4,13 @@ This one-file Colab harness evaluates a Holo model on the English positive-targe
 
 ## Run on Colab
 
-From `harness/`, the lead starts an L4-backed session, uploads the script, runs a 50-item smoke test, downloads both output files, then stops the session:
-
-```bash
-tools/colab-grab.sh deixis-gpu "L4 G4 A100 H100"
-colab-deixis upload -s deixis-gpu eval_screenspot_pro.py /content/eval_screenspot_pro.py
-colab-deixis exec -s deixis-gpu --timeout 0 --env HARNESS_LIMIT=50 -f eval_screenspot_pro.py
-colab-deixis download -s deixis-gpu /content/out.json
-colab-deixis download -s deixis-gpu /content/out.jsonl
-colab-deixis stop -s deixis-gpu
-```
-
-For the full evaluation, use the same flow and omit `--env HARNESS_LIMIT=50`. The default output files are `/content/out.json` and `/content/out.jsonl`.
-
-```bash
-tools/colab-grab.sh deixis-gpu "L4 G4 A100 H100"
-colab-deixis upload -s deixis-gpu eval_screenspot_pro.py /content/eval_screenspot_pro.py
-colab-deixis exec -s deixis-gpu --timeout 0 -f eval_screenspot_pro.py
-colab-deixis download -s deixis-gpu /content/out.json
-colab-deixis download -s deixis-gpu /content/out.jsonl
-colab-deixis stop -s deixis-gpu
-```
-
-For long runs, use `colab-harness-run.sh` from `speech-vision-models-research/tools`:
-
-```bash
-./colab-harness-run.sh /path/to/output [LIMIT]
-```
-
-The runner reuses the `deixis-gpu` session, starts the harness detached, downloads partial JSONL results every 10 minutes, and retries failed polls up to 10 consecutive times. If the output directory already contains `out.jsonl`, it uploads that file before starting so the harness can resume.
+The Colab wrappers used by the maintainers (`tools/colab-grab.sh`, the `colab-deixis` helper, and `colab-harness-run.sh`) are private maintainer tooling. They are not included in this repository, so a fresh clone has no `tools/` directory and cannot run the wrapper commands. Contributors can run the CPU tests below; GPU evaluation runs are started by a maintainer with access to the private wrappers. In that private flow, the maintainer starts an L4-backed session from `harness/`, uploads `eval_screenspot_pro.py`, runs a 50-item smoke test with `HARNESS_LIMIT=50`, downloads both output files, then stops the session. For long runs, the private runner reuses the `deixis-gpu` session, starts the harness detached, downloads partial JSONL results every 10 minutes, and retries failed polls up to 10 consecutive times. If the output directory already contains `out.jsonl`, it uploads that file before starting so the harness can resume.
 
 The script installs vLLM on the Colab VM by default, or Transformers and Flash Linear Attention when `--engine transformers` is selected. It prints item-counter progress at least every 15 seconds and refuses a T4 because Qwen3.5 Gated DeltaNet's Triton kernels do not support sm75 and the model is loaded in BF16.
 
 Settings can be provided through `HARNESS_LIMIT`, `HARNESS_MAX_PIXELS`, `HARNESS_MODEL`, `HARNESS_REVISION`, `HARNESS_OUT`, `HARNESS_BATCH_SIZE`, `HARNESS_ENGINE`, `HARNESS_BENCHMARK`, `HARNESS_PROMPT_MODE`, `HARNESS_OSWORLD_G_INSTRUCTIONS`, and `HARNESS_OSWORLD_G_HIT`. The corresponding argparse options remain available and override environment defaults. `HARNESS_OUT` is a filename prefix; without an extension it produces `<prefix>.json` and `<prefix>.jsonl`. The default is `/content/out`. The model defaults to `Hcompany/Holo-3.1-0.8B` at revision `72da4c53b351eb60e10a7022279019633c479292`. `HARNESS_ENGINE` accepts `vllm` or `transformers` and defaults to `vllm`. `HARNESS_SUBSET` (`--subset`) names a JSON file with an `ids` list and restricts the run to those annotation ids; `subsets/sspro_400.json` holds the fixed 400-item ScreenSpot-Pro subset (seed 0, stratified by group and ui_type) that the stage A arms are compared on. `HARNESS_BENCHMARK` accepts `screenspot_pro`, `osworld_g`, or `venusbench_gd` and defaults to `screenspot_pro`. `HARNESS_PROMPT_MODE` accepts `plain` or `refusal` and defaults to `plain`.
 
-`colab-harness-run.sh` (in `tools/`) forwards this fixed environment list to the runtime and its generated `driver.py` keeps the same names, so `HARNESS_BENCHMARK`, `HARNESS_PROMPT_MODE`, `HARNESS_SUBSET` (uploaded as `/content/subset.json`), `HARNESS_OSWORLD_G_INSTRUCTIONS`, and `HARNESS_OSWORLD_G_HIT` all reach the VM.
+The private `colab-harness-run.sh` wrapper forwards this fixed environment list to the runtime and its generated `driver.py` keeps the same names, so `HARNESS_BENCHMARK`, `HARNESS_PROMPT_MODE`, `HARNESS_SUBSET` (uploaded as `/content/subset.json`), `HARNESS_OSWORLD_G_INSTRUCTIONS`, and `HARNESS_OSWORLD_G_HIT` all reach the VM.
 
 `--model` accepts a local model directory, a Hugging Face model repo, or a PEFT LoRA adapter repo when PEFT is already available with the Transformers engine. `--max-pixels` sets the image pixel cap; leave it unset to keep the checkpoint's processor default. `--batch-size` defaults to 32 for vLLM and 1 for Transformers.
 
@@ -54,16 +26,7 @@ Each record keeps the greedy answer in `raw_answer`, `holo_point_0_1000` and `gr
 
 The summary keeps vote accuracy in `accuracy` and `near_miss`; `vote` holds the greedy near-miss block and the medoid accuracy block. The final `SCREENSPOT_PRO` line ends with `greedy_accuracy=` and `medoid_accuracy=`. `rescore.py` reproduces both from the predictions JSONL.
 
-```bash
-tools/colab-grab.sh deixis-gpu "L4 G4 A100 H100"
-colab-deixis upload -s deixis-gpu eval_screenspot_pro.py /content/eval_screenspot_pro.py
-colab-deixis exec -s deixis-gpu --timeout 0 --env HARNESS_SAMPLES=8 --env HARNESS_OUT=/content/vote -f eval_screenspot_pro.py
-colab-deixis download -s deixis-gpu /content/vote.json
-colab-deixis download -s deixis-gpu /content/vote.jsonl
-colab-deixis stop -s deixis-gpu
-```
-
-Use a new `HARNESS_OUT` prefix. The harness refuses to resume records from a run without samples or with another `k`.
+Maintainers run sampled evaluations with the same private wrappers described above, setting `HARNESS_SAMPLES=8` and a new `HARNESS_OUT` prefix such as `/content/vote`, then download the JSON and JSONL results and stop the session. Use a new `HARNESS_OUT` prefix. The harness refuses to resume records from a run without samples or with another `k`.
 
 ## Prompt, coordinates, and scoring
 
