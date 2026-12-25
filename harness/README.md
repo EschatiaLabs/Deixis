@@ -86,6 +86,8 @@ rescores any existing predictions JSONL on it without a GPU:
 python3 subset_score.py /path/to/out.jsonl
 ```
 
+For a partial run, `items` shows how many subset IDs have predictions. Missing predictions count as incorrect in overall accuracy. Per-task and per-language metrics cover only the predictions found: the subset contains IDs, not their task or language.
+
 The loader tests in `test_benchmarks.py` download the pinned annotation files (under 200 MB, dominated by the 127 MB OSWorld-G parquet) into `.cache/` on first run and reuse them afterwards.
 
 ## Sources
