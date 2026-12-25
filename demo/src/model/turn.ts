@@ -156,6 +156,8 @@ export async function playDeixisTurn<F>(steps: TurnSteps<F>): Promise<TurnOutcom
           throw error;
         }
       }
+      // Replaced while it was still preparing: asking now would abort the new game's request.
+      if (!steps.alive()) return null;
       const res = await withTimeout(steps.ask(outcome.frame, outcome.ask, samplingFor(n, steps.random)), timeout);
       if (!steps.alive()) return null;
       tried.answer = res.answer;
@@ -171,7 +173,8 @@ export async function playDeixisTurn<F>(steps: TurnSteps<F>): Promise<TurnOutcom
       }
     } catch (error) {
       if (error instanceof CancelledError) return null;
-      if (error instanceof TurnTimeoutError) steps.cancel();
+      // A replaced turn has no request of its own left to abort.
+      if (error instanceof TurnTimeoutError && steps.alive()) steps.cancel();
       tried.reason ??= failureReason(error);
       tried.error = error instanceof Error ? error.message : String(error);
     }
