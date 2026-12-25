@@ -196,9 +196,11 @@ python -m train.export --ckpt-repo <private-repo> --tag stage-a-smoke-step200
 
 ## Stage C GRPO: TRL GRPOTrainer (pinned) with vLLM colocate generation
 
-Decision: `trl==1.19.0` GRPOTrainer + `peft==0.22.0` LoRA on
-`transformers==5.26.0`, generation with vLLM in `colocate` mode (one Colab
-GPU). Evidence, all read from the installed pins on 2026-12-05 (paths under
+Decision: `trl==1.20.0` GRPOTrainer + `peft==0.22.0` LoRA on
+`transformers==5.22.2`, generation with `vllm==0.34.0` in `colocate` mode (one
+Colab GPU). vLLM 0.34.0 requires `transformers>=5.16.1,<5.23.0`, so stage C
+pins an older Transformers than stage A. Evidence, read on 2026-12-05 from
+TRL 1.19.0, the pin at that time (paths under
 `train/.venv/lib/python3.12/site-packages/`):
 
 - VLM support is built in: GRPOTrainer picks `AutoProcessor` when
