@@ -126,6 +126,10 @@ window.DEIXIS = (function () {
   // after the local font of a ja, ko or zh locale has finished loading.
   var CJK_FONTS = { ja: "Noto Sans JP", ko: "Noto Sans KR", zh: "Noto Sans SC" };
   function start(build) {
+    window.addEventListener("deixis-locale", function () {
+      translate();
+      if (build) build(S);
+    });
     function init() {
       translate();
       var family = CJK_FONTS[String(window.DEIXIS_LOCALE || "").split("-")[0]];

@@ -42,6 +42,7 @@ interface Props {
 declare global {
   interface Window {
     deixisRender?: (position: unknown) => void;
+    deixisSetLocale?: (lang: Locale, strings: BenchStrings) => void;
     /** Page strings by "<game>:<lang>", read by the bench page's play.js while it loads. */
     DEIXIS_BENCH_STRINGS?: Record<string, BenchStrings>;
   }
@@ -77,18 +78,24 @@ export const BenchFrame = forwardRef<BenchFrameHandle, Props>(function BenchFram
 
   // The page is mounted once its strings are in hand, so it never renders a label without them.
   const [ready, setReady] = useState(false);
+  const localeRef = useRef<{ lang: Locale; strings: BenchStrings } | null>(null);
+  const applyLocale = () => {
+    const locale = localeRef.current;
+    if (locale) iframeRef.current?.contentWindow?.deixisSetLocale?.(locale.lang, locale.strings);
+  };
   useEffect(() => {
     let live = true;
     void loadBenchStrings(game, lang).then((strings) => {
       if (!live) return;
       window.DEIXIS_BENCH_STRINGS = { ...window.DEIXIS_BENCH_STRINGS, [`${game}:${lang}`]: strings };
+      localeRef.current = { lang, strings };
+      applyLocale();
       setReady(true);
     });
     return () => {
       live = false;
     };
-    // The page keeps the language it was opened with, like its src.
-  }, []);
+  }, [game, lang]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -188,7 +195,10 @@ export const BenchFrame = forwardRef<BenchFrameHandle, Props>(function BenchFram
           ref={iframeRef}
           src={src}
           title={game}
-          onLoad={onReady}
+          onLoad={() => {
+            applyLocale();
+            onReady?.();
+          }}
           width={stage.width}
           height={stage.height}
           className="block border-0"
