@@ -83,6 +83,7 @@ export function HomePage() {
                   <a
                     key={item.mode}
                     href={href(tile.path, { mode: item.mode })}
+                    aria-label={`${t(item.label)} – ${tile.name}`}
                     className="group flex items-center justify-between gap-4 py-3.5 text-sm font-medium text-ink transition-colors hover:text-white"
                   >
                     {t(item.label)}
