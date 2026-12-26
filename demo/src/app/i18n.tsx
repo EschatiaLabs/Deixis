@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { parseHash, setParam } from "./router";
+import { readPref, writePref } from "./storage";
 
 export type UiLang = "en" | "tr" | "de";
 
@@ -318,7 +319,7 @@ const I18nContext = createContext<I18n | null>(null);
 function initialLang(): UiLang {
   const fromUrl = parseHash().params.get("lang");
   if (fromUrl === "en" || fromUrl === "tr" || fromUrl === "de") return fromUrl;
-  const saved = localStorage.getItem("deixis-lang");
+  const saved = readPref("deixis-lang");
   if (saved === "en" || saved === "tr" || saved === "de") return saved;
   return "en";
 }
@@ -329,9 +330,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
   }, [lang]);
   const setLang = (next: UiLang) => {
-    localStorage.setItem("deixis-lang", next);
     // Language is a preference, not a new history entry. Read the live route.
     setParam(parseHash(), "lang", next, { replace: true });
+    writePref("deixis-lang", next);
     setLangState(next);
   };
   const t = (key: StringKey, values: Record<string, string | number> = {}) => {

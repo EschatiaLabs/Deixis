@@ -10,4 +10,4 @@ pyarrow==26.0.1
 PyYAML==6.0.5
 Pillow==13.0.0
 huggingface_hub==2.8.0
-flash-linear-attention==0.6.1
+flash-linear-attention==0.6.2

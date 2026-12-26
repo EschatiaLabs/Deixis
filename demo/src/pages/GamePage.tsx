@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSlow } from "../app/useSlow";
 import { useI18n } from "../app/i18n";
 import { setParam, useRoute } from "../app/router";
+import { readPref, writePref } from "../app/storage";
 import { BenchFrame, type BenchFrameHandle } from "../components/BenchFrame";
 import { EmptyFrame, FrozenFrame, type FrameResult } from "../components/FrozenFrame";
 import { GhostButton, PrimaryButton, SegmentedControl } from "../components/controls";
@@ -12,6 +13,7 @@ import { createDriver, type AdversarialGame } from "../games";
 import type { Driver, First, Level, Mode } from "../games/driver";
 import { addToScore, EMPTY_SCORE, type TryScore } from "../model/attempts";
 import { useModel } from "../model/provider";
+import { RunningTurn } from "../model/running";
 import { recordTurn } from "../model/turnlog";
 import type { BoxPx } from "../model/hit";
 import { frameBox, stageFor, stagePoint } from "../model/stage";
@@ -31,11 +33,11 @@ export const GAME_NAMES: Record<AdversarialGame | "mines", string> = {
 
 /** Who starts, remembered per game and mode. */
 function storedFirst(game: string, mode: string): First {
-  return localStorage.getItem(`deixis-first-${game}-${mode}`) === "other" ? "other" : "person";
+  return readPref(`deixis-first-${game}-${mode}`) === "other" ? "other" : "person";
 }
 
 function storedLevel(): Level {
-  const level = localStorage.getItem("deixis-level");
+  const level = readPref("deixis-level");
   return level === "easy" || level === "hard" ? level : "medium";
 }
 
@@ -57,9 +59,11 @@ export function GamePage({ game }: { game: AdversarialGame }) {
   const turnRef = useRef(0);
   // True while the opening move (Deixis or the bot starting) is still owed.
   const openingRef = useRef(true);
+  // The mode a new game was started for: the route follows one event later, and the opening move waits for it.
+  const nextModeRef = useRef<Mode | null>(null);
   // The Deixis turn the game waits for: it runs once Start is on, and again on "Try again" after a pause.
   const owedRef = useRef<Mode | null>(null);
-  const runningRef = useRef(false);
+  const runningRef = useRef(new RunningTurn());
   // Five tries failed: the turn waits for "Try again", nobody moves.
   const [paused, setPaused] = useState(false);
   const errorTimer = useRef(0);
@@ -93,13 +97,15 @@ export function GamePage({ game }: { game: AdversarialGame }) {
   };
 
   const newGame = useCallback(
-    (nextFirst: First = first) => {
+    (nextFirst: First = first, nextMode: Mode | null = null) => {
       model.cancel();
       pendingRef.current?.resolve(null);
       pendingRef.current = null;
       turnRef.current += 1;
+      runningRef.current.reset();
       driverRef.current = createDriver(game, nextFirst);
       openingRef.current = true;
+      nextModeRef.current = nextMode;
       owedRef.current = null;
       setPaused(false);
       hintRef.current = null;
@@ -117,19 +123,19 @@ export function GamePage({ game }: { game: AdversarialGame }) {
     if (next === mode) return;
     const nextFirst = storedFirst(game, next);
     setFirstState(nextFirst);
-    newGame(nextFirst);
+    newGame(nextFirst, next);
     setScore(EMPTY_SCORE);
     setParam(route, "mode", next);
   };
 
   const switchFirst = (next: First) => {
-    localStorage.setItem(`deixis-first-${game}-${mode}`, next);
+    writePref(`deixis-first-${game}-${mode}`, next);
     setFirstState(next);
     newGame(next);
   };
 
   const switchLevel = (next: Level) => {
-    localStorage.setItem("deixis-level", next);
+    writePref("deixis-level", next);
     setLevelState(next);
     newGame();
   };
@@ -165,7 +171,7 @@ export function GamePage({ game }: { game: AdversarialGame }) {
       setNotice(null);
       clearMarks();
       setInflight((count) => count + 1);
-      runningRef.current = true;
+      const settled = runningRef.current.start();
       const started = performance.now();
       let last = { engine: "server" as "browser" | "server", ms: 0 };
       let targetStage: BoxPx | null = null;
@@ -201,7 +207,7 @@ export function GamePage({ game }: { game: AdversarialGame }) {
         });
       } finally {
         setInflight((count) => count - 1);
-        runningRef.current = false;
+        settled();
       }
       if (!outcome) {
         // Stopped: the same turn is owed again and runs on the next Start.
@@ -280,6 +286,8 @@ export function GamePage({ game }: { game: AdversarialGame }) {
   // The opening move once the board is up: Deixis or the bot when they start, Deixis's first hint otherwise.
   useEffect(() => {
     if (!benchReady || !openingRef.current) return;
+    if (nextModeRef.current && nextModeRef.current !== mode) return;
+    nextModeRef.current = null;
     openingRef.current = false;
     if (mode === "against") {
       if (first === "other") owedRef.current = "against";
@@ -290,7 +298,7 @@ export function GamePage({ game }: { game: AdversarialGame }) {
 
   // An owed Deixis turn runs only while Start is on and the turn is not paused.
   useEffect(() => {
-    if (!benchReady || !model.active || paused || runningRef.current || !owedRef.current) return;
+    if (!benchReady || !model.active || paused || runningRef.current.busy || !owedRef.current) return;
     const kind = owedRef.current;
     owedRef.current = null;
     void deixisTurn(kind);

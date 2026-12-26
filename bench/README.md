@@ -25,8 +25,9 @@ The en, tr, de and ru screens render in the system UI font; a test fails when
 a character of `ru` comes from another font or is drawn as a missing-glyph box.
 
 The Russian strings (`apps/locales/ru.json`, `templates/ru.yaml` and the ru
-phrases of `drag.py`) are machine-written and were not reviewed by a native
-speaker. They follow one convention so that no inserted name is ever declined:
+phrases of `drag.py`) were machine-written and have been reviewed by a native
+Russian speaker. Four UI strings in `apps/locales/ru.json` were corrected; the
+templates and drag phrases were checked and left unchanged. They follow one convention so that no inserted name is ever declined:
 names from the screen stand in «…», and every `{pos}` and `{target}` phrase is
 in the accusative, the case each template takes.
 

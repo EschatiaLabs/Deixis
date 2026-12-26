@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRoute } from "../app/router";
+import { readPref, writePref } from "../app/storage";
 import type { Sampling } from "./attempts";
 import { BrowserEngine, detectDevice } from "./browser";
 import { pickEngine, readChoice, wantsBrowser, type BrowserState, type Device, type EngineChoice, type EngineName } from "./engine";
@@ -53,13 +54,13 @@ interface ModelContextValue {
 const ModelContext = createContext<ModelContextValue | null>(null);
 
 function initialModel(): ModelId {
-  return localStorage.getItem("deixis-model") === "deixis-4b" ? "deixis-4b" : "deixis-0.8b";
+  return readPref("deixis-model") === "deixis-4b" ? "deixis-4b" : "deixis-0.8b";
 }
 
 export function ModelProvider({ children }: { children: ReactNode }) {
   const route = useRoute();
   const [model, setModelState] = useState<ModelId>(initialModel);
-  const [engine, setEngineState] = useState<EngineChoice>(() => readChoice(localStorage.getItem("deixis-engine")));
+  const [engine, setEngineState] = useState<EngineChoice>(() => readChoice(readPref("deixis-engine")));
   const [device, setDevice] = useState<Device | null>(null);
   const browserRef = useRef<BrowserEngine | null>(null);
   if (!browserRef.current) browserRef.current = new BrowserEngine();
@@ -127,12 +128,12 @@ export function ModelProvider({ children }: { children: ReactNode }) {
 
   const setModel = (next: ModelId) => {
     cancel();
-    localStorage.setItem("deixis-model", next);
+    writePref("deixis-model", next);
     setModelState(next);
   };
 
   const setEngine = (next: EngineChoice) => {
-    localStorage.setItem("deixis-engine", next);
+    writePref("deixis-engine", next);
     // Picking the browser again after a failure tries loading once more.
     if (next !== "server" && browserRef.current?.state.status === "failed") browserRef.current.reset();
     setEngineState(next);
