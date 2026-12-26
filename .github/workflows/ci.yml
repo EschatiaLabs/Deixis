@@ -9,17 +9,74 @@ on:
 permissions: {}
 
 jobs:
+  # Data lane. Keep this job ID for the existing required status checks.
   python:
     permissions:
       contents: read
     uses: mertkayacs/.github/.github/workflows/ci-python.yml@67885d237bc897c4136e07c502684478f170ee4e # v2.3.0
     with:
       python-versions: '["3.11", "3.12"]'
-      install: python -m pip install -r data/requirements.txt pytest
-      test: python -m pytest -q data/tests
+      install: python -m pip install -r data/requirements.txt
+      test: python -m pytest -q -m 'not (gpu or network)' data/tests
       ruff: true
-      allow-test-failure: true
       allow-lint-failure: true
+
+  harness:
+    permissions:
+      contents: read
+    uses: mertkayacs/.github/.github/workflows/ci-python.yml@67885d237bc897c4136e07c502684478f170ee4e # v2.3.0
+    with:
+      python-versions: '["3.12"]'
+      install: python -m pip install -r harness/requirements.txt
+      test: python -m pytest -q -m 'not (gpu or network)' harness
+      ruff: false
+
+  teacher:
+    permissions:
+      contents: read
+    uses: mertkayacs/.github/.github/workflows/ci-python.yml@67885d237bc897c4136e07c502684478f170ee4e # v2.3.0
+    with:
+      python-versions: '["3.12"]'
+      install: python -m pip install -r teacher/requirements.txt
+      test: python -m pytest -q -m 'not (gpu or network)' teacher/tests
+      ruff: false
+
+  bench:
+    permissions:
+      contents: read
+    uses: mertkayacs/.github/.github/workflows/ci-python.yml@67885d237bc897c4136e07c502684478f170ee4e # v2.3.0
+    with:
+      python-versions: '["3.12"]'
+      install: python -m pip install -r bench/requirements.txt
+      test: python -m pytest -q -m 'not (gpu or network)' bench/test_score.py bench/games/test_score_play.py
+      ruff: false
+
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: demo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: '11.25.0'
+          package_json_file: demo/package.json
+          run_install: false
+      # The browser demo CPU tests and build do not need dependency lifecycle
+      # scripts (onnxruntime-node can download native runtime binaries).
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm test
+      - run: pnpm build
 
   # The training pins are never installed in CI, so check that they fit together.
   requirements:
