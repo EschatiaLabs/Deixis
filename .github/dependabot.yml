@@ -90,6 +90,9 @@ updates:
     ignore:
       # vLLM pins the exact cutlass version, so it moves with vLLM.
       - dependency-name: "nvidia-cutlass-dsl"
+      # requirements-grpo.txt needs the older version vLLM allows. Security updates still open.
+      - dependency-name: "transformers"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
     commit-message:
       prefix: "chore"
       include: scope
@@ -103,6 +106,8 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    cooldown:
+      semver-major-days: 30
     commit-message:
       prefix: "chore"
       include: scope

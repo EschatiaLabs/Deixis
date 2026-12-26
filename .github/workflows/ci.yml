@@ -20,3 +20,19 @@ jobs:
       ruff: true
       allow-test-failure: true
       allow-lint-failure: true
+
+  # The training pins are never installed in CI, so check that they fit together.
+  requirements:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve every requirements file
+        run: |
+          for f in $(git ls-files '*requirements*.txt'); do
+            echo "$f"
+            pipx run uv==0.11.17 pip compile -q --python-version 3.12 --python-platform linux "$f" -o "$RUNNER_TEMP/lock.txt"
+          done
