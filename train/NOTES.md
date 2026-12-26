@@ -197,8 +197,8 @@ python -m train.export --ckpt-repo <private-repo> --tag stage-a-smoke-step200
 ## Stage C GRPO: TRL GRPOTrainer (pinned) with vLLM colocate generation
 
 Decision: `trl==1.20.0` GRPOTrainer + `peft==0.22.0` LoRA on
-`transformers==5.22.2`, generation with `vllm==0.34.0` in `colocate` mode (one
-Colab GPU). vLLM 0.34.0 requires `transformers>=5.16.1,<5.23.0`, so stage C
+`transformers==5.25.1`, generation with `vllm==0.35.0` in `colocate` mode (one
+Colab GPU). vLLM 0.35.0 requires `transformers>=5.16.1,<5.26.0`, so stage C
 pins an older Transformers than stage A. Evidence, read on 2026-12-05 from
 TRL 1.19.0, the pin at that time (paths under
 `train/.venv/lib/python3.12/site-packages/`):
@@ -235,8 +235,8 @@ TRL 1.19.0, the pin at that time (paths under
   mode exists for a separate `vllm serve`. LoRA is merged into the base
   weights on each weight sync (`_merge_lora`,
   trl/generation/vllm_generation.py:111-134), so stage C stays LoRA. vLLM is
-  pinned in train/requirements-grpo.txt (`vllm==0.34.0`, latest on PyPI,
-  matches the harness runtime claim); stage A installs stay vLLM-free.
+  pinned in train/requirements-grpo.txt (`vllm==0.35.0`, the newest
+  release TRL 1.20.0 supports, inside the harness range `vllm>=0.34`); stage A installs stay vLLM-free.
 
 ### Rewards and dynamic sampling (train/rewards.py)
 
@@ -318,7 +318,7 @@ COLAB_TRAIN_MODE=poll python /content/train/colab_driver.py
   smoke must confirm: GRPOTrainer + Qwen3_5 vision forward with LoRA on GPU,
   the vLLM colocate memory split next to the trainer
   (`--vllm-gpu-memory-utilization`, default 0.3), LoRA weight sync into vLLM
-  each step, and the `vllm==0.34.0` install on the Colab image (pin resolved
+  each step, and the `vllm==0.35.0` install on the Colab image (pin resolved
   on PyPI, never installed here).
 - Dropped prompts still consume generation compute (no refill hook in TRL);
   if the kept share sits low, raise `--temperature` or filter the mix
