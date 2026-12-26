@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { parseHash, setParam } from "./router";
 import { readPref, writePref } from "./storage";
 
 export type UiLang = "en" | "tr" | "de";
@@ -316,8 +317,7 @@ interface I18n {
 const I18nContext = createContext<I18n | null>(null);
 
 function initialLang(): UiLang {
-  const params = new URLSearchParams((location.hash.split("?")[1] ?? ""));
-  const fromUrl = params.get("lang");
+  const fromUrl = parseHash().params.get("lang");
   if (fromUrl === "en" || fromUrl === "tr" || fromUrl === "de") return fromUrl;
   const saved = readPref("deixis-lang");
   if (saved === "en" || saved === "tr" || saved === "de") return saved;
@@ -330,6 +330,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
   }, [lang]);
   const setLang = (next: UiLang) => {
+    // Language is a preference, not a new history entry. Read the live route.
+    setParam(parseHash(), "lang", next, { replace: true });
     writePref("deixis-lang", next);
     setLangState(next);
   };

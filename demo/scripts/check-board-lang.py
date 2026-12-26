@@ -10,6 +10,7 @@ import os
 import sys
 from functools import partial
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -53,7 +54,9 @@ def check(base_url: str) -> None:
                     english_label = first_cell.get_attribute("aria-label")
                     assert english_label
                     score = page.locator("main dl dd").all_text_contents()
-                    url = page.url
+                    original_url = urlsplit(page.url)
+                    original_route, _, original_query = original_url.fragment.partition("?")
+                    original_params = parse_qsl(original_query, keep_blank_values=True)
                     page.evaluate(
                         "window.originalBoardDocument = document.querySelector('iframe').contentDocument"
                     )
@@ -71,7 +74,15 @@ def check(base_url: str) -> None:
                         )
                         assert page.evaluate(SNAPSHOT) == position, f"{game}: position changed in {lang}"
                         assert page.locator("main dl dd").all_text_contents() == score
-                        assert page.url == url, f"{game}: mode or route changed"
+                        current_url = urlsplit(page.url)
+                        current_route, _, current_query = current_url.fragment.partition("?")
+                        current_params = parse_qsl(current_query, keep_blank_values=True)
+                        assert current_url._replace(fragment="") == original_url._replace(fragment="")
+                        assert current_route == original_route, f"{game}: route changed"
+                        assert [(key, value) for key, value in current_params if key != "lang"] == [
+                            (key, value) for key, value in original_params if key != "lang"
+                        ], f"{game}: mode or another parameter changed"
+                        assert [value for key, value in current_params if key == "lang"] == [lang]
                     # An older locale request must not overwrite a later selection.
                     delayed = []
                     page.route("**/bench/locales/tr.json", partial(list.append, delayed))
