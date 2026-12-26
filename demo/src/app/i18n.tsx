@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type UiLang = "en" | "tr" | "de";
 
@@ -325,6 +325,9 @@ function initialLang(): UiLang {
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<UiLang>(initialLang);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   const setLang = (next: UiLang) => {
     localStorage.setItem("deixis-lang", next);
     setLangState(next);

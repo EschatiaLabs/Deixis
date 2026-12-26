@@ -37,12 +37,15 @@ export function parseEventStream(text: string): { event: string; data: string }[
   const events: { event: string; data: string }[] = [];
   for (const block of text.split(/\r?\n\r?\n/)) {
     let event = "";
-    let data = "";
+    const data: string[] = [];
     for (const line of block.split(/\r?\n/)) {
-      if (line.startsWith("event: ")) event = line.slice("event: ".length);
-      else if (line.startsWith("data: ")) data = line.slice("data: ".length);
+      const colon = line.indexOf(":");
+      const field = colon === -1 ? line : line.slice(0, colon);
+      const value = colon === -1 ? "" : line.slice(colon + 1).replace(/^ /, "");
+      if (field === "event") event = value;
+      else if (field === "data") data.push(value);
     }
-    if (event) events.push({ event, data });
+    if (event) events.push({ event, data: data.join("\n") });
   }
   return events;
 }

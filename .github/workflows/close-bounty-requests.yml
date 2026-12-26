@@ -1,0 +1,90 @@
+# Close issues and pull requests that ask for a paid bounty or paid work.
+# Eschatia Labs is a non-profit and does not offer paid bounties or paid work.
+name: Close bounty requests
+
+on:
+  issues:
+    types: [opened, edited]
+  pull_request_target:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: close-bounty-requests-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  close-bounty-requests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close bounty or paid-work requests
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const isPr = Boolean(context.payload.pull_request);
+            const item = isPr ? context.payload.pull_request : context.payload.issue;
+            if (!item || item.state !== 'open') return;
+
+            const trusted = ['OWNER', 'MEMBER', 'COLLABORATOR'];
+            if (trusted.includes(item.author_association)) {
+              core.info(`Skipping #${item.number}: author is ${item.author_association}.`);
+              return;
+            }
+            if (item.user && item.user.type === 'Bot') return;
+
+            const text = `${item.title || ''}\n${item.body || ''}`.toLowerCase();
+
+            const bounty = /\bbount(y|ies)\b/.test(text);
+            const crypto = /\b(usdc|usdt|dai)\b|\bcrypto(currency)? (payout|payment|reward)\b|\bpaid in (crypto|bitcoin|btc|eth|usdc|usdt)\b/.test(text);
+            const paidAfterMerge = /\b(paid|payment|pay|payout|compensat(ed|ion))\b[^\n]{0,60}\b(after|upon|on|once) (the )?(merge|merging|merged|pr is merged|acceptance)\b/.test(text)
+              || /\b(after|upon|once) (the )?(merge|merging|pr is merged)\b[^\n]{0,40}\b(paid|payment|pay|payout)\b/.test(text);
+            const fixedAward = /\b(fixed (award|fee|price|payment|amount|rate)|escrow)\b/.test(text)
+              && /\b(paid|payment|pay|proposal|propose|propos|deliverable|award|bounty|work)\b/.test(text);
+            const dollarProposal = /\$\s?\d+([.,]\d+)?\b|\b\d+\s?(usd|dollars)\b/.test(text)
+              && /\b(proposal|proposed|propose|fee|award|paid|payment|compensation|quote)\b/.test(text)
+              && /\b(fixed|paid after|payment after|budget|rate|fee|award|compensation)\b/.test(text);
+
+            const reasons = [];
+            if (bounty) reasons.push('bounty');
+            if (crypto) reasons.push('crypto payout');
+            if (paidAfterMerge) reasons.push('paid after merge');
+            if (fixedAward) reasons.push('fixed award or escrow');
+            if (dollarProposal) reasons.push('dollar amount with proposal or fee');
+            if (reasons.length === 0) {
+              core.info(`#${item.number}: no bounty request detected.`);
+              return;
+            }
+            core.info(`#${item.number}: matched ${reasons.join(', ')}.`);
+
+            const { owner, repo } = context.repo;
+            const issue_number = item.number;
+            const label = 'bounty-request';
+
+            try {
+              await github.rest.issues.getLabel({ owner, repo, name: label });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              try {
+                await github.rest.issues.createLabel({
+                  owner, repo, name: label, color: 'b60205',
+                  description: 'Asks for a paid bounty or paid work',
+                });
+              } catch (createError) {
+                if (createError.status !== 422) throw createError;
+              }
+            }
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number,
+              body: "Thanks for the offer. Eschatia Labs is a non-profit and we don't offer paid bounties or paid translation work, so I'm closing this. Volunteer translation PRs are always welcome.",
+            });
+            await github.rest.issues.addLabels({ owner, repo, issue_number, labels: [label] });
+
+            if (isPr) {
+              await github.rest.pulls.update({ owner, repo, pull_number: issue_number, state: 'closed' });
+            } else {
+              await github.rest.issues.update({ owner, repo, issue_number, state: 'closed', state_reason: 'not_planned' });
+            }

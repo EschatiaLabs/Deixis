@@ -1,7 +1,43 @@
-import { describe, expect, test } from "vitest";
-import { mapAnswer, parseEventStream } from "../src/model/space";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { askSpace, mapAnswer, parseEventStream } from "../src/model/space";
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("event stream parser", () => {
+  test("accepts fields without a space after the colon", () => {
+    expect(parseEventStream('event:error\ndata:"boom"\n\n')).toEqual([{ event: "error", data: '"boom"' }]);
+  });
+
+  test("joins all data lines in a named event", () => {
+    const data = '[\n{"answer":{"x":1,"y":2},"raw":"{}","gpu_seconds":0.5}\n]';
+    const events = parseEventStream(`event: complete\n${data.split("\n").map((line) => `data: ${line}`).join("\n")}\n\n`);
+    expect(events).toEqual([{ event: "complete", data }]);
+    expect(JSON.parse(events[0].data)[0].answer).toEqual({ x: 1, y: 2 });
+  });
+
+  test("keeps empty data lines and removes only one optional space", () => {
+    expect(parseEventStream("event: error\ndata:  first \ndata\ndata: last\n\n")).toEqual([
+      { event: "error", data: " first \n\nlast" },
+    ]);
+  });
+
+  test.each(["\n", "\r\n"])("reads a multiline answer through askSpace with %j line endings", async (newline) => {
+    const data = '[\n{"answer":{"x":12,"y":34},"raw":"answer","gpu_seconds":0.5}\n]';
+    const stream = ["event: complete", ...data.split("\n").map((line) => `data: ${line}`), "", ""].join(newline);
+    const fetch = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).endsWith("/call/answer")) return Response.json({ event_id: "test-answer" });
+      return new Response(stream, { headers: { "Content-Type": "text/event-stream" } });
+    });
+    vi.stubGlobal("fetch", fetch);
+
+    expect(await askSpace({ model: "deixis-0.8b", image: "data:image/png;base64,AA==", task: "click", instruction: "Click" })).toEqual({
+      answer: [12, 34],
+      raw: "answer",
+      gpuSeconds: 0.5,
+    });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   test("reads named events and data lines", () => {
     const text = 'event: heartbeat\ndata: \n\nevent: complete\ndata: [{"answer": {"x": 1, "y": 2}, "raw": "{}", "gpu_seconds": 0.5}]\n\n';
     const events = parseEventStream(text);
