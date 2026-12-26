@@ -28,9 +28,19 @@ export function href(path: string, params: Record<string, string> = {}): string 
   return `#${path}${query ? `?${query}` : ""}`;
 }
 
-/** Navigate within the current page, keeping every existing param. */
-export function setParam(route: Route, name: string, value: string): void {
+/** Update a param within the current page, keeping every other param. */
+export function setParam(
+  route: Route,
+  name: string,
+  value: string,
+  options: { replace?: boolean } = {},
+): void {
   const params = new URLSearchParams(route.params);
   params.set(name, value);
-  location.hash = `${route.path}?${params.toString()}`;
+  const hash = `#${route.path}?${params.toString()}`;
+  if (options.replace) {
+    if (location.hash !== hash) location.replace(hash);
+  } else {
+    location.hash = hash;
+  }
 }
