@@ -26,15 +26,17 @@ The demo accepts `lang=en`, `lang=tr` or `lang=de` in its hash route (for exampl
 
 ## Before you open a pull request
 
-Run the tests of every lane you touched. These run on a CPU without a model download:
+Run the tests of every lane you touched. CI runs these commands in separate environments (data on Python 3.11 and 3.12; other Python lanes on 3.12), without a model or benchmark download:
 
 ```sh
-.venv-data/bin/python -m pytest -q data/tests
-.venv-harness/bin/python -m pytest -q harness
-python3 -m pytest -q teacher/tests                  # teacher/requirements.txt
-python3 -m pytest -q bench/test_score.py bench/games/test_score_play.py  # bench/requirements.txt
-(cd demo && pnpm test && pnpm build)
+.venv-data/bin/python -m pytest -q -m 'not (gpu or network)' data/tests
+.venv-harness/bin/python -m pytest -q -m 'not (gpu or network)' harness
+python3 -m pytest -q -m 'not (gpu or network)' teacher/tests                  # teacher/requirements.txt
+python3 -m pytest -q -m 'not (gpu or network)' bench/test_score.py bench/games/test_score_play.py  # bench/requirements.txt
+(cd demo && pnpm install --frozen-lockfile --ignore-scripts && pnpm test && pnpm build)
 ```
+
+The `gpu` and `network` markers identify tests that need resources outside CPU CI. To run the harness benchmark loader integration tests with their pinned remote datasets, omit the `-m` filter (or use `-m network`). The marker also covers tests that mock image downloads but still use the remote benchmark fixtures.
 
 `bench/` screen tests also need Playwright's Chromium (`playwright install chromium`). GPU runs (training, vLLM evaluation, exports) are not expected in a pull request; say in the pull request what you ran instead.
 
