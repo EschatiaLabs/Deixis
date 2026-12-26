@@ -34,11 +34,12 @@ export function EngineStatus() {
 
 /** A slim bar under the header while the browser model downloads (first visit only; a cached load shows none). */
 export function DownloadBar() {
+  const { t } = useI18n();
   const { browser } = useModel();
   if (browser.status !== "loading" || !browser.total || browser.cached) return null;
   const share = Math.min(100, (browser.loaded / browser.total) * 100);
   return (
-    <div className="h-0.5 w-full bg-line" role="progressbar" aria-valuenow={Math.floor(share)} aria-valuemin={0} aria-valuemax={100}>
+    <div className="h-0.5 w-full bg-line" role="progressbar" aria-label={t("engine.loading")} aria-valuenow={Math.floor(share)} aria-valuemin={0} aria-valuemax={100}>
       <div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${share}%` }} />
     </div>
   );
