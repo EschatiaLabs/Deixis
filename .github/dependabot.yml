@@ -71,6 +71,9 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      # vLLM pins the exact cutlass version, so it moves with vLLM.
+      - dependency-name: "nvidia-cutlass-dsl"
     commit-message:
       prefix: "chore"
       include: scope
@@ -84,6 +87,9 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      # vLLM pins the exact cutlass version, so it moves with vLLM.
+      - dependency-name: "nvidia-cutlass-dsl"
     commit-message:
       prefix: "chore"
       include: scope
