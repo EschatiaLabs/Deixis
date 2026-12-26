@@ -27,8 +27,8 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
       html-to-image:
-        specifier: 1.11.13
-        version: 1.11.13
+        specifier: 2.3.3
+        version: 2.3.3
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -766,8 +766,8 @@ packages:
   headless-tictactoe@1.0.0:
     resolution: {integrity: sha512-F4t0aSQblpavhrMDEivdwumnbFq6yECokn4Y8DJPd30y1XpgKdd3p7VRyWRn3Qs0ShyV87z8RTpv0jFiYdU4pQ==}
 
-  html-to-image@1.11.13:
-    resolution: {integrity: sha512-cuOPoI7WApyhBElTTb9oqsawRvZ0rHhaHwghRLlTuffoD1B2aDemlCruLeZrUIIdvG7gs9xeELEPm6PhuASqrg==}
+  html-to-image@2.3.3:
+    resolution: {integrity: sha512-lTwzePx6/J7EKJpiWJzA2PFDt/qMr6qSczD1IYpzmJNcyNwWaaSy3fhxecXODAyl1GD/aal9Ar728MCCKLOpfQ==}
 
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
@@ -1542,7 +1542,7 @@ snapshots:
 
   headless-tictactoe@1.0.0: {}
 
-  html-to-image@1.11.13: {}
+  html-to-image@2.3.3: {}
 
   jiti@2.7.0: {}
 
