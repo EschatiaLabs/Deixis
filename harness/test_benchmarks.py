@@ -13,6 +13,10 @@ import eval_screenspot_pro as harness
 import pytest
 from PIL import Image
 
+# Every test in this module depends on pinned remote benchmark data.
+# Keep the integration tests runnable locally, but leave them out of CPU CI.
+pytestmark = pytest.mark.network
+
 CACHE = Path(__file__).parent / ".cache"
 
 
