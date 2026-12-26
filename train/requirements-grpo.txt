@@ -2,7 +2,7 @@
 # training (TRL colocate mode). vllm==0.35.0 requires transformers>=5.16.1,<5.26.0
 # (PyPI metadata), so this file pins transformers 5.25.1 instead of the 5.27.1 in
 # requirements.txt; keep the other pins in step with that file.
-transformers==5.27.1
+transformers==5.25.1
 trl==1.20.0
 peft==0.22.0
 accelerate==1.16.0
