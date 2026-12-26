@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider, STRINGS, useI18n, type UiLang } from "../src/app/i18n";
+import { I18nProvider, LANGS, STRINGS, useI18n } from "../src/app/i18n";
 import { parseHash } from "../src/app/router";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -18,7 +18,7 @@ function readI18n(): ReturnType<typeof useI18n> {
   return result;
 }
 
-function mockBrowser(hash: string, saved: UiLang) {
+function mockBrowser(hash: string, saved: string) {
   const url = new URL("https://example.test/demo?preview=1" + hash);
   const location = Object.assign(url, {
     replace: vi.fn((hash: string) => { url.hash = hash; }),
@@ -33,15 +33,49 @@ function mockBrowser(hash: string, saved: UiLang) {
 }
 
 describe("i18n error strings", () => {
-  it("defines a distinct image-loading error in English, Turkish and German", () => {
-    for (const lang of ["en", "tr", "de"] as const) {
+  it("defines a distinct image-loading error in every language", () => {
+    for (const lang of LANGS) {
       expect(STRINGS[lang]["live.imageError"]).toBeTruthy();
       expect(STRINGS[lang]["live.imageError"]).not.toBe(STRINGS[lang]["status.error"]);
     }
   });
 });
 
+describe("UI translation coverage", () => {
+  it("offers all six languages with non-empty strings and matching placeholders", () => {
+    expect(LANGS).toEqual(["en", "tr", "de", "ja", "ko", "zh"]);
+    expect(Object.keys(STRINGS).sort()).toEqual([...LANGS].sort());
+    const keys = Object.keys(STRINGS.en) as (keyof typeof STRINGS.en)[];
+    const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+    for (const lang of LANGS) {
+      expect(Object.keys(STRINGS[lang]).sort()).toEqual([...keys].sort());
+      for (const key of keys) {
+        expect(STRINGS[lang][key].trim(), `${lang}: ${key}`).not.toBe("");
+        expect(placeholders(STRINGS[lang][key]), `${lang}: ${key}`).toEqual(placeholders(STRINGS.en[key]));
+      }
+    }
+  });
+});
+
 describe("language selection in the hash URL", () => {
+  it.each(["ja", "ko", "zh"] as const)("recognizes %s in the URL, preferences and after reload", (lang) => {
+    const { location, storage } = mockBrowser(`#/game/sticks?mode=guide&lang=${lang}&hint=1`, "en");
+    expect(readI18n().lang).toBe(lang);
+    expect(readI18n().t("result.try", { n: 7 })).toBe(STRINGS[lang]["result.try"].replace("{n}", "7"));
+    location.hash = "#/game/sticks?mode=guide&hint=1";
+    storage.set("deixis-lang", lang);
+    expect(readI18n().lang).toBe(lang);
+    location.hash = "#/game/sticks?mode=guide&lang=invalid&hint=1";
+    expect(readI18n().lang).toBe(lang);
+    storage.set("deixis-lang", "invalid");
+    expect(readI18n().lang).toBe("en");
+
+    readI18n().setLang(lang);
+    expect(location.hash).toBe(`#/game/sticks?mode=guide&lang=${lang}&hint=1`);
+    expect(storage.get("deixis-lang")).toBe(lang);
+    expect(readI18n().lang).toBe(lang);
+  });
+
   it.each([
     { hash: "#/game/fourrow?mode=guide&lang=de&filter=a%20b&filter=%2B&empty=", from: "de", next: "en", saved: "tr" },
     { hash: "#/game/mines?mode=auto&lang=en&flag&lang=de&return=x%3Fy%3Dz", from: "en", next: "tr", saved: "de" },

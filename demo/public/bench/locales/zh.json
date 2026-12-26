@@ -1,0 +1,55 @@
+{
+  "fourrow": {
+    "game_name": "Fourfall",
+    "rules": "将棋子落入一列。四个同色棋子连成一线即获胜。",
+    "to_move": "轮到：{player}",
+    "player_1": "红方",
+    "player_2": "黄方",
+    "wins": "{player}获胜",
+    "draw": "平局",
+    "moves": "步数：{n}",
+    "drop_col": "在{col}列落子",
+    "cell": "第{col}列第{row}行"
+  },
+  "sticks": {
+    "game_name": "Stickrows",
+    "rules": "点击一根棍子，取走它和它右边的所有棍子。拿走最后一根棍子者获胜。",
+    "to_move": "轮到：{player}",
+    "player_1": "玩家1",
+    "player_2": "玩家2",
+    "wins": "{player}获胜",
+    "draw": "平局",
+    "moves": "步数：{n}",
+    "row_label": "第{row}行",
+    "row": "第{row}行",
+    "stick": "第{row}行第{stick}根",
+    "left": "剩{n}根"
+  },
+  "three": {
+    "game_name": "Threefold",
+    "rules": "在棋盘上放置你的标记。三个连成一线即获胜。",
+    "to_move": "轮到：{player}",
+    "player_1": "X",
+    "player_2": "O",
+    "wins": "{player}获胜",
+    "draw": "平局",
+    "moves": "步数：{n}",
+    "cell": "第{row}行第{col}列"
+  },
+  "mines": {
+    "game_name": "Minefield",
+    "rules": "翻开格子，不要踩到地雷。数字表示相邻的地雷数。",
+    "status_play": "进行中",
+    "status_won": "已完成",
+    "status_lost": "踩到地雷",
+    "moves": "步数：{n}",
+    "mines_left": "剩余地雷：{n}",
+    "timer": "时间：{t}",
+    "restart": "新游戏",
+    "row": "第{row}行",
+    "cell_covered": "第{row}行第{col}列，未翻开",
+    "cell_flag": "第{row}行第{col}列，已插旗",
+    "cell_open": "第{row}行第{col}列，{n}",
+    "cell_clear": "第{row}行第{col}列，空白"
+  }
+}

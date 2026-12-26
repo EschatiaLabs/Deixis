@@ -9,6 +9,9 @@ test.each([
   ["en", "Language", "Main", "Footer", "Skip to content"],
   ["tr", "Dil", "Ana gezinme", "Alt bilgi gezinmesi", "İçeriğe atla"],
   ["de", "Sprache", "Hauptnavigation", "Fußzeilennavigation", "Zum Inhalt springen"],
+  ["ja", "言語", "メインナビゲーション", "フッターナビゲーション", "コンテンツへ移動"],
+  ["ko", "언어", "주 탐색 메뉴", "하단 탐색 메뉴", "본문으로 건너뛰기"],
+  ["zh", "语言", "主导航", "页脚导航", "跳至正文"],
 ])("renders assistive navigation labels in %s", (lang, language, main, footer, skip) => {
   vi.stubGlobal("location", { hash: `#/?lang=${lang}` });
   vi.stubGlobal("localStorage", { getItem: () => null });
@@ -19,6 +22,10 @@ test.each([
   expect(markup).toContain(`aria-label="${main}"`);
   expect(markup).toContain(`aria-label="${footer}"`);
   expect(markup).toContain(`>${skip}</a>`);
+  const languageGroup = markup.split(`role="group" aria-label="${language}">`)[1]?.split("</div>")[0] ?? "";
+  const choices = [...languageGroup.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([a-z]{2})<\/button>/g)];
+  expect(choices.map(([, , code]) => code)).toEqual(["en", "tr", "de", "ja", "ko", "zh"]);
+  expect(choices.filter(([, pressed]) => pressed === "true").map(([, , code]) => code)).toEqual([lang]);
 });
 
 test.each([
@@ -42,6 +49,27 @@ test.each([
     guide: "Gegen den Bot, Deixis hilft",
     person: "Ich spiele",
     auto: "Deixis spielt",
+  },
+  {
+    lang: "ja",
+    against: "Deixis と対戦",
+    guide: "ボット戦・Deixis 補助",
+    person: "自分でプレイ",
+    auto: "Deixis がプレイ",
+  },
+  {
+    lang: "ko",
+    against: "Deixis와 대결",
+    guide: "봇 대결 · Deixis 도움",
+    person: "직접 플레이",
+    auto: "Deixis가 플레이",
+  },
+  {
+    lang: "zh",
+    against: "与 Deixis 对战",
+    guide: "人机对战·Deixis 指导",
+    person: "我来玩",
+    auto: "Deixis 来玩",
   },
 ])("names all eight game-mode links in $lang without changing their visible labels", ({ lang, against, guide, person, auto }) => {
   vi.stubGlobal("location", { hash: `#/?lang=${lang}` });

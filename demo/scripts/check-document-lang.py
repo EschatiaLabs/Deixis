@@ -14,13 +14,13 @@ def check(base_url: str) -> None:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=os.environ.get("PLAYWRIGHT_CHANNEL"))
         try:
-            for initial in ("en", "tr", "de"):
+            for initial in ("en", "tr", "de", "ja", "ko", "zh"):
                 context = browser.new_context()
                 try:
                     page = context.new_page()
                     page.goto(f"{base_url}/#/?lang={initial}")
                     expect(page.locator("html")).to_have_attribute("lang", initial)
-                    for lang in ("de", "tr", "en"):
+                    for lang in ("de", "tr", "ja", "ko", "zh", "en"):
                         page.locator("header [role=group]").get_by_role(
                             "button", name=lang, exact=True
                         ).click()

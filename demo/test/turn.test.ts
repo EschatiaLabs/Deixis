@@ -155,6 +155,20 @@ describe("bench page strings", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  test.each(["ja", "ko", "zh"])("loads every game from the exact canonical %s locale", async (lang) => {
+    expect(readFileSync(`public/bench/locales/${lang}.json`, "utf8")).toBe(
+      readFileSync(`../bench/games/locales/${lang}.json`, "utf8"),
+    );
+    const local = locale(lang);
+    for (const game of ["fourrow", "sticks", "three", "mines"] as const) {
+      const fetchImpl = vi.fn().mockResolvedValue(ok(local));
+      const strings = await loadBenchStrings(game, lang, { fetchImpl, ...fast });
+      expect(fetchImpl).toHaveBeenCalledExactlyOnceWith(`/bench/locales/${lang}.json`, expect.anything());
+      expect(strings).toEqual(local[game]);
+      expect(Object.keys(strings).sort()).toEqual(Object.keys(defaultBenchStrings(game)).sort());
+    }
+  });
+
   test("a locale file that fails once loads on the retry", async () => {
     const fetchImpl = vi
       .fn()
