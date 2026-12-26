@@ -2,7 +2,7 @@ huggingface-hub==2.8.0
 ijson==3.6.0
 ImageHash==5.0.3
 Pillow==13.0.0
-pyarrow==26.0.1
+pyarrow==27.0.0
 pytest==9.2.0
 PyYAML==6.0.5
 tfrecord==1.14.7
