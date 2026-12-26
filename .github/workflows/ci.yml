@@ -34,5 +34,5 @@ jobs:
         run: |
           for f in $(git ls-files '*requirements*.txt'); do
             echo "$f"
-            pipx run uv==0.11.17 pip compile -q --python-version 3.12 --python-platform linux "$f" -o /dev/null
+            pipx run uv==0.11.17 pip compile -q --python-version 3.12 --python-platform linux "$f" -o "$RUNNER_TEMP/lock.txt"
           done
