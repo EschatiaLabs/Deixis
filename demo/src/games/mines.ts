@@ -1,7 +1,6 @@
 import { pickBest } from "../instructions";
 import type { Locale } from "../instructions";
-import { minesCertain, type Cell, type MinesView } from "../engine/mines";
-import { UNKNOWN, FLAG } from "../engine/mines";
+import { minesCertain, UNKNOWN, type Cell, type MinesView } from "../engine/mines";
 import { cellOf, type Ask } from "./driver";
 
 export type MinesStatus = "play" | "won" | "lost";
@@ -166,27 +165,33 @@ export class MinesDriver {
     return ids;
   }
 
+  /** Flags are the player's notes; the solver sees them as unknown and relies on opened numbers only. */
   private view(): MinesView {
     return Array.from({ length: ROWS }, (_, row) =>
-      Array.from({ length: COLS }, (_, col) => {
-        if (this.isFlagged(row, col)) return FLAG;
-        if (this.isRevealed(row, col)) return this.count(row, col);
-        return UNKNOWN;
-      }),
+      Array.from({ length: COLS }, (_, col) => (this.isRevealed(row, col) ? this.count(row, col) : UNKNOWN)),
     );
   }
 
-  /** The cell Deixis is asked to click: a certainly safe cell, else the solver's best guess. */
-  targetCell(): Cell {
+  /** The cell Deixis is asked to click: a certainly safe unflagged cell, else the solver's best unflagged guess. */
+  targetCell(): Cell | null {
     const { safe, guess } = minesCertain(this.view(), MINES);
-    const cell = safe[0] ?? guess;
-    if (!cell) throw new Error("no covered cell left");
-    return cell;
+    const unflagged = (cell: Cell) => !this.isFlagged(cell[0], cell[1]);
+    const certain = safe.find(unflagged);
+    if (certain) return certain;
+    if (guess && unflagged(guess)) return guess;
+    for (let row = 0; row < ROWS; row += 1) {
+      for (let col = 0; col < COLS; col += 1) {
+        if (!this.isRevealed(row, col) && !this.isFlagged(row, col)) return [row, col];
+      }
+    }
+    return null;
   }
 
-  /** Guidance ask: the instruction names the engine's cell. */
-  ask(lang: Locale): Ask {
-    const [row, col] = this.targetCell();
+  /** Guidance ask: the instruction names the engine's cell, or null when every covered cell is flagged. */
+  ask(lang: Locale): Ask | null {
+    const cell = this.targetCell();
+    if (!cell) return null;
+    const [row, col] = cell;
     return {
       instruction: pickBest("mines", "point_cell", lang, { row: row + 1, col: col + 1 }),
       targetId: `mines_cell_${row + 1}_${col + 1}`,
