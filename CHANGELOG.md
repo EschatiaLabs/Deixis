@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/EschatiaLabs/Deixis/compare/v0.1.1...v0.1.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **demo:** give a new Minefield hint after a flag is set or removed ([#125](https://github.com/EschatiaLabs/Deixis/issues/125)) ([2f81828](https://github.com/EschatiaLabs/Deixis/commit/2f81828bb4f7469419e3c9f2049d7038c0ba973c))
+* **demo:** localize the loaded frame name ([#123](https://github.com/EschatiaLabs/Deixis/issues/123)) ([7624953](https://github.com/EschatiaLabs/Deixis/commit/762495342ae9abf9814d0dce6528668d15deb1f4))
+
 ## [0.1.1](https://github.com/EschatiaLabs/Deixis/compare/v0.1.0...v0.1.1) (2026-12-26)
 
 
