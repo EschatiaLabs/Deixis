@@ -199,6 +199,19 @@ describe("mines driver", () => {
     expect(driver.coveredIds().length).toBe(before);
   });
 
+  test("personFlag reports whether the board changed", () => {
+    const driver = new MinesDriver();
+    driver.personClick("mines_cell_5_5", rng);
+    const revealed = (driver.position() as { revealed: [number, number][] }).revealed[0];
+
+    expect(driver.personFlag("mines_cell_9_9")).toBe(true);
+    expect(driver.personFlag("mines_cell_9_9")).toBe(true);
+    const before = JSON.stringify(driver.position());
+    expect(driver.personFlag(`mines_cell_${revealed[0] + 1}_${revealed[1] + 1}`)).toBe(false);
+    expect(driver.personFlag("mines_cell_bad")).toBe(false);
+    expect(JSON.stringify(driver.position())).toBe(before);
+  });
+
   test("the ask names a covered cell, certainly safe once the board is open", () => {
     const driver = new MinesDriver();
     const first = driver.ask("en");

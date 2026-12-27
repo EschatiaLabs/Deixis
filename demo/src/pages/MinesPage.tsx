@@ -226,8 +226,9 @@ export function MinesPage() {
       if (mode === "auto") return;
       const current = driverRef.current;
       if (!current || current.over()) return;
-      if (kind === "flag") current.personFlag(id);
-      else if (!current.personClick(id)) return;
+      if (kind === "flag") {
+        if (!current.personFlag(id)) return;
+      } else if (!current.personClick(id)) return;
       // The person never waits on a hint: a move made while it is out voids it, and the next hint starts.
       turnRef.current += 1;
       model.cancel();
@@ -238,7 +239,7 @@ export function MinesPage() {
       bump();
       setPaused(false);
       setNotice(null);
-      owedRef.current = kind === "click" && !current.over() ? "guide" : owedRef.current;
+      owedRef.current = !current.over() ? "guide" : owedRef.current;
       bump();
     },
     [mode, model],
