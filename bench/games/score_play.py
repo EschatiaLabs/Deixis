@@ -81,7 +81,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     items = render.read_jsonl(args.items)
-    preds = {str(pred["id"]): pred for pred in render.read_jsonl(args.pred)}
+    try:
+        preds = bench_score.load_predictions(args.pred)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     report = score_play(items, preds)
     text = json.dumps(report, ensure_ascii=False, indent=2)
     if args.out is not None:
