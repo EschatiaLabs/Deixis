@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useI18n } from "../app/i18n";
 import type { Answer } from "../model/parser";
 import type { BoxPx } from "../model/hit";
 import { Reticle } from "./controls";
@@ -65,6 +66,7 @@ function drawBox(ctx: CanvasRenderingContext2D, box: BoxPx, color: string, dashe
 }
 
 export function FrozenFrame({ result, caption }: { result: FrameResult; caption?: string }) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -88,7 +90,7 @@ export function FrozenFrame({ result, caption }: { result: FrameResult; caption?
   const notFound = result.answer === "not_found" || Boolean(result.tries?.some((tried) => tried.answer === "not_found"));
   return (
     <figure className="overflow-hidden rounded-xl border border-line bg-wash shadow-card">
-      <canvas ref={canvasRef} className="block h-auto w-full" role="img" aria-label={result.instruction || "frame"} />
+      <canvas ref={canvasRef} className="block h-auto w-full" role="img" aria-label={result.instruction || t("live.frame")} />
       {hasCaption ? (
         <figcaption className="border-t border-line px-3.5 py-2.5">
           <div className="flex items-baseline justify-between gap-3">
