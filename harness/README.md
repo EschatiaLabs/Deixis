@@ -66,10 +66,10 @@ Loader downloads at runtime go to `.cache/` under the working directory (`test.p
 
 The JSON summary records overall accuracy, accuracy by application group, text and icon accuracy, the `refusal` block (present accuracy, absent refusal accuracy, false-refusal rate, unparseable counts), correct and total counts, elapsed seconds, GPU name, engine, prompt mode, package versions, and run settings. The adjacent JSONL records each item, its raw answer, parsed Holo point, normalized prediction, ground-truth box, and hit result. Invalid or out-of-range JSON answers count as misses.
 
-Run the CPU-only checks from this directory:
+Run the CPU-only checks from this directory (the marker filter skips GPU and network tests to avoid benchmark downloads):
 
 ```bash
-python3 -m pytest -q test_scoring.py test_benchmarks.py
+python3 -m pytest -q -m 'not (gpu or network)' .
 ```
 
 ## Outside baseline models
