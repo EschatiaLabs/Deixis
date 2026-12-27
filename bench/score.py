@@ -249,6 +249,16 @@ def score(
     return report
 
 
+def load_predictions(path: Path) -> dict[str, dict[str, Any]]:
+    preds: dict[str, dict[str, Any]] = {}
+    for pred in render.read_jsonl(path):
+        pred_id = str(pred["id"])
+        if pred_id in preds:
+            raise ValueError(f"Duplicate prediction ID {pred_id!r} in {path}")
+        preds[pred_id] = pred
+    return preds
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--items", type=Path, required=True, help="items JSONL")
@@ -257,7 +267,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     items = render.read_jsonl(args.items)
-    preds = {str(pred["id"]): pred for pred in render.read_jsonl(args.pred)}
+    try:
+        preds = load_predictions(args.pred)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     report = score(items, preds)
     text = json.dumps(report, ensure_ascii=False, indent=2)
     if args.out is not None:

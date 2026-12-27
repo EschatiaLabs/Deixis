@@ -59,3 +59,40 @@ def test_main_creates_missing_output_directories(tmp_path):
     report = json.loads(out_path.read_text())
     assert report["overall"]["correct"] == 1
     assert report["overall"]["accuracy"] == 1.0
+
+
+def test_main_rejects_duplicate_prediction_ids(tmp_path, capsys):
+    items = [
+        {
+            "id": "g1",
+            "app": "game",
+            "lang": "en",
+            "image_size": [1000, 1000],
+            "targets": [[100, 100, 200, 200]],
+        }
+    ]
+    preds = [
+        {
+            "id": "g1",
+            "prediction_normalized": [150, 150],
+            "raw_answer": '{"x": 150, "y": 150}',
+        },
+        {
+            "id": "g1",
+            "prediction_normalized": [500, 500],
+            "raw_answer": '{"x": 500, "y": 500}',
+        },
+    ]
+
+    items_path = tmp_path / "items.jsonl"
+    pred_path = tmp_path / "pred.jsonl"
+    out_path = tmp_path / "score.json"
+    items_path.write_text("".join(json.dumps(item) + "\n" for item in items))
+    pred_path.write_text("".join(json.dumps(pred) + "\n" for pred in preds))
+    argv = ["--items", str(items_path), "--pred", str(pred_path), "--out", str(out_path)]
+
+    assert score_play.main(argv) == 1
+    captured = capsys.readouterr()
+    assert "g1" in captured.err
+    assert str(pred_path) in captured.err
+    assert not out_path.exists()

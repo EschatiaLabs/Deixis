@@ -256,3 +256,19 @@ def test_main_writes_score_json(tmp_path):
     assert report["pair"]["overall"]["pair"]["correct"] == 1
     assert report["which_one"]["overall"]["correct"] == 0
     assert report["missing"] == 0
+
+
+def test_main_rejects_duplicate_prediction_ids(tmp_path, capsys):
+    items = [click_item("c1")]
+    preds = [pred("c1", point=(150, 150)), pred("c1", point=(500, 500))]
+    items_path = tmp_path / "items.jsonl"
+    pred_path = tmp_path / "pred.jsonl"
+    out_path = tmp_path / "score.json"
+    items_path.write_text("".join(json.dumps(item) + "\n" for item in items))
+    pred_path.write_text("".join(json.dumps(row) + "\n" for row in preds))
+    argv = ["--items", str(items_path), "--pred", str(pred_path), "--out", str(out_path)]
+    assert score.main(argv) == 1
+    captured = capsys.readouterr()
+    assert "c1" in captured.err
+    assert str(pred_path) in captured.err
+    assert not out_path.exists()
