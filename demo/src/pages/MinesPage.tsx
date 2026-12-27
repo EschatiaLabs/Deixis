@@ -112,6 +112,15 @@ export function MinesPage() {
       const current = driverRef.current;
       const bench = benchRef.current;
       if (!current || !bench || current.over()) return false;
+      const nextAsk = current.ask(lang);
+      if (!nextAsk) {
+        setMarks([]);
+        setMarkBox(null);
+        setNotFound([]);
+        setNotice(null);
+        setPaused(false);
+        return false;
+      }
       const token = turnRef.current;
       const alive = () => driverRef.current === current && turnRef.current === token;
       setMarks([]);
@@ -130,9 +139,8 @@ export function MinesPage() {
             throw new Error("the frame capture failed");
           }),
         engineAsk: async () => {
-          const ask = current.ask(lang);
-          targetId = ask.targetId;
-          return ask;
+          targetId = nextAsk.targetId;
+          return nextAsk;
         },
         ask: async (frame, ask, sampling) => {
           const res = await model.ask(frame, ask.instruction, "click", { sampling });

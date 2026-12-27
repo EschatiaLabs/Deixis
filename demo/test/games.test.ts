@@ -215,11 +215,78 @@ describe("mines driver", () => {
   test("the ask names a covered cell, certainly safe once the board is open", () => {
     const driver = new MinesDriver();
     const first = driver.ask("en");
-    expect(first.targetId).toMatch(/^mines_cell_[1-9]_[1-9]$/);
+    expect(first?.targetId).toMatch(/^mines_cell_[1-9]_[1-9]$/);
     driver.personClick("mines_cell_5_5", rng);
     const ask = driver.ask("en");
-    expect(driver.coveredIds()).toContain(ask.targetId);
-    expect(ask.instruction.length).toBeGreaterThan(0);
+    expect(ask).not.toBeNull();
+    expect(driver.coveredIds()).toContain(ask!.targetId);
+    expect(ask!.instruction.length).toBeGreaterThan(0);
+  });
+
+  test("a wrong flag does not change what the solver knows or stop hints", async () => {
+    const { minesCertain } = await import("../src/engine/mines");
+    const driver = new MinesDriver();
+    driver.personClick("mines_cell_5_5", rng);
+    const pos = driver.position() as { mines_at: [number, number][]; revealed: [number, number][] };
+    const isMine = (r: number, c: number) => pos.mines_at.some(([mr, mc]) => mr === r && mc === c);
+    const isOpen = (r: number, c: number) => pos.revealed.some(([rr, rc]) => rr === r && rc === c);
+    // Compute the solver view from opened numbers only as ground truth.
+    const cleanView = Array.from({ length: 9 }, (_, r) =>
+      Array.from({ length: 9 }, (_, c) => (isOpen(r, c) ? pos.mines_at.filter(([mr, mc]) => Math.abs(mr - r) <= 1 && Math.abs(mc - c) <= 1).length : -1)),
+    );
+    const expected = minesCertain(cleanView, 10);
+    const expectedSafe = new Set(expected.safe.map(([r, c]) => `mines_cell_${r + 1}_${c + 1}`));
+
+    // Put a wrong flag on a safe cell next to an opened number.
+    let wrongCell: [number, number] | null = null;
+    for (let r = 0; r < 9 && !wrongCell; r += 1) {
+      for (let c = 0; c < 9 && !wrongCell; c += 1) {
+        if (isOpen(r, c) || isMine(r, c)) continue;
+        const touchesOpen = pos.revealed.some(([rr, rc]) => Math.abs(rr - r) <= 1 && Math.abs(rc - c) <= 1);
+        if (touchesOpen) wrongCell = [r, c];
+      }
+    }
+    expect(wrongCell).not.toBeNull();
+    const wrongId = `mines_cell_${wrongCell![0] + 1}_${wrongCell![1] + 1}`;
+    expect(driver.personFlag(wrongId)).toBe(true);
+
+    const ask = driver.ask("en");
+    expect(ask).not.toBeNull();
+    expect(ask!.targetId).not.toBe(wrongId);
+    expect(driver.coveredIds()).toContain(ask!.targetId);
+    if (expectedSafe.size > 0 && expectedSafe.has(ask!.targetId) === false) {
+      // Every remaining proven-safe cell must have been flagged (here only wrongId).
+      expect(expectedSafe).toEqual(new Set([wrongId]));
+    }
+  });
+
+  test("a correct flag is skipped without breaking hints", () => {
+    const driver = new MinesDriver();
+    driver.personClick("mines_cell_5_5", rng);
+    const pos = driver.position() as { mines_at: [number, number][] };
+    const [mr, mc] = pos.mines_at[0];
+    const mineId = `mines_cell_${mr + 1}_${mc + 1}`;
+    expect(driver.personFlag(mineId)).toBe(true);
+    const ask = driver.ask("en");
+    expect(ask).not.toBeNull();
+    expect(ask!.targetId).not.toBe(mineId);
+    expect(driver.coveredIds()).toContain(ask!.targetId);
+  });
+
+  test("flagging every covered cell returns no hint and no error, and unflagging restores it", () => {
+    const driver = new MinesDriver();
+    driver.personClick("mines_cell_5_5", rng);
+    const covered = driver.coveredIds();
+    expect(covered.length).toBeGreaterThan(0);
+    for (const id of covered) expect(driver.personFlag(id)).toBe(true);
+    expect(driver.targetCell()).toBeNull();
+    expect(driver.ask("en")).toBeNull();
+
+    const restoredId = covered[0];
+    expect(driver.personFlag(restoredId)).toBe(true);
+    const ask = driver.ask("en");
+    expect(ask).not.toBeNull();
+    expect(ask!.targetId).toBe(restoredId);
   });
 
   test("revealing a mine loses the game", () => {

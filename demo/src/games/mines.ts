@@ -1,7 +1,7 @@
 import { pickBest } from "../instructions";
 import type { Locale } from "../instructions";
 import { minesCertain, type Cell, type MinesView } from "../engine/mines";
-import { UNKNOWN, FLAG } from "../engine/mines";
+import { UNKNOWN } from "../engine/mines";
 import { cellOf, type Ask } from "./driver";
 
 export type MinesStatus = "play" | "won" | "lost";
@@ -167,26 +167,48 @@ export class MinesDriver {
   }
 
   private view(): MinesView {
+    // Rely on opened numbers only so a wrong flag never contradicts the solver.
     return Array.from({ length: ROWS }, (_, row) =>
-      Array.from({ length: COLS }, (_, col) => {
-        if (this.isFlagged(row, col)) return FLAG;
-        if (this.isRevealed(row, col)) return this.count(row, col);
-        return UNKNOWN;
-      }),
+      Array.from({ length: COLS }, (_, col) => (this.isRevealed(row, col) ? this.count(row, col) : UNKNOWN)),
     );
   }
 
-  /** The cell Deixis is asked to click: a certainly safe cell, else the solver's best guess. */
-  targetCell(): Cell {
-    const { safe, guess } = minesCertain(this.view(), MINES);
-    const cell = safe[0] ?? guess;
-    if (!cell) throw new Error("no covered cell left");
-    return cell;
+  private revealedNeighbors(row: number, col: number): number {
+    let total = 0;
+    for (let dr = -1; dr <= 1; dr += 1) {
+      for (let dc = -1; dc <= 1; dc += 1) {
+        if ((dr || dc) && this.isRevealed(row + dr, col + dc)) total += 1;
+      }
+    }
+    return total;
   }
 
-  /** Guidance ask: the instruction names the engine's cell. */
-  ask(lang: Locale): Ask {
-    const [row, col] = this.targetCell();
+  /** The cell Deixis is asked to click: an unflagged certainly safe cell, else the solver's best unflagged guess. */
+  targetCell(): Cell | null {
+    const canPick = ([row, col]: Cell): boolean => !this.isRevealed(row, col) && !this.isFlagged(row, col);
+    const { safe, guess, probabilities } = minesCertain(this.view(), MINES);
+    const safeCell = safe.find(canPick);
+    if (safeCell) return safeCell;
+    if (guess && canPick(guess)) return guess;
+    let best: { cell: Cell; p: number; adj: number } | null = null;
+    for (let row = 0; row < ROWS; row += 1) {
+      for (let col = 0; col < COLS; col += 1) {
+        if (!canPick([row, col])) continue;
+        const p = probabilities[row]?.[col] ?? 1;
+        const adj = this.revealedNeighbors(row, col);
+        if (!best || p < best.p - 1e-12 || (Math.abs(p - best.p) <= 1e-12 && adj > best.adj)) {
+          best = { cell: [row, col], p, adj };
+        }
+      }
+    }
+    return best?.cell ?? null;
+  }
+
+  /** Guidance ask: the instruction names the engine's cell, or null when every covered cell is flagged. */
+  ask(lang: Locale): Ask | null {
+    const cell = this.targetCell();
+    if (!cell) return null;
+    const [row, col] = cell;
     return {
       instruction: pickBest("mines", "point_cell", lang, { row: row + 1, col: col + 1 }),
       targetId: `mines_cell_${row + 1}_${col + 1}`,

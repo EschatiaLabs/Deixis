@@ -7,13 +7,17 @@ export type MinesView = number[][];
 /** Enumerate whole frontier components: the exact path stays fast on the 9 x 9 board. */
 const MAX_COMPONENT_CELLS = 256;
 
-export function minesCertain(view: MinesView, totalMines: number): { safe: Cell[]; mines: Cell[]; guess: Cell | null } {
+export function minesCertain(
+  view: MinesView,
+  totalMines: number,
+): { safe: Cell[]; mines: Cell[]; guess: Cell | null; probabilities: (number | null)[][] } {
   const result = solve(view, { totalMines, maxComponentCells: MAX_COMPONENT_CELLS });
   const cell = ({ x, y }: { x: number; y: number }): Cell => [y, x];
   return {
     safe: result.safe.map(cell),
     mines: result.mines.map(cell),
     guess: result.bestGuess ? cell(result.bestGuess) : null,
+    probabilities: result.probabilities,
   };
 }
 
