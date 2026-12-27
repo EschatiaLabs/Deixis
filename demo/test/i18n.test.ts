@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider, LANGS, STRINGS, useI18n } from "../src/app/i18n";
 import { parseHash } from "../src/app/router";
+import { FrozenFrame } from "../src/components/FrozenFrame";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -54,6 +55,25 @@ describe("UI translation coverage", () => {
         expect(placeholders(STRINGS[lang][key]), `${lang}: ${key}`).toEqual(placeholders(STRINGS.en[key]));
       }
     }
+  });
+});
+
+describe("frozen frame accessible names", () => {
+  it.each([
+    ["en", "Frame"],
+    ["tr", "Kare"],
+    ["de", "Bild"],
+    ["ja", "画像"],
+    ["ko", "프레임"],
+    ["zh", "画面"],
+  ] as const)("uses the localized fallback for %s and preserves instructions", (lang, label) => {
+    mockBrowser(`#/live?lang=${lang}`, "en");
+    const image = { width: 1, height: 1 } as HTMLCanvasElement;
+    const render = (instruction: string) => renderToStaticMarkup(createElement(I18nProvider, {
+      children: createElement(FrozenFrame, { result: { image, instruction, raw: "", answer: null, hit: null } }),
+    }));
+    expect(render("")).toContain(`role="img" aria-label="${label}"`);
+    expect(render("the save button")).toContain('role="img" aria-label="the save button"');
   });
 });
 
