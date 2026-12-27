@@ -112,6 +112,9 @@ export function MinesPage() {
       const current = driverRef.current;
       const bench = benchRef.current;
       if (!current || !bench || current.over()) return false;
+      const openingAsk = current.ask(lang);
+      // Every covered cell is flagged: no hint to give and no error; removing a flag starts a new turn.
+      if (!openingAsk) return false;
       const token = turnRef.current;
       const alive = () => driverRef.current === current && turnRef.current === token;
       setMarks([]);
@@ -130,9 +133,8 @@ export function MinesPage() {
             throw new Error("the frame capture failed");
           }),
         engineAsk: async () => {
-          const ask = current.ask(lang);
-          targetId = ask.targetId;
-          return ask;
+          targetId = openingAsk.targetId;
+          return openingAsk;
         },
         ask: async (frame, ask, sampling) => {
           const res = await model.ask(frame, ask.instruction, "click", { sampling });
