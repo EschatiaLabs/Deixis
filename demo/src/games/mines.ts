@@ -172,22 +172,26 @@ export class MinesDriver {
     );
   }
 
-  /** The cell Deixis is asked to click: a certainly safe unflagged cell, else the solver's best unflagged guess. */
+  /**
+   * The cell Deixis is asked to click: a certainly safe unflagged cell, else the solver's best
+   * unflagged guess, else any unflagged cell the numbers do not prove to be a mine.
+   */
   targetCell(): Cell | null {
-    const { safe, guess } = minesCertain(this.view(), MINES);
+    const { safe, mines, guess } = minesCertain(this.view(), MINES);
     const unflagged = (cell: Cell) => !this.isFlagged(cell[0], cell[1]);
     const certain = safe.find(unflagged);
     if (certain) return certain;
     if (guess && unflagged(guess)) return guess;
+    const proven = new Set(mines.map(([row, col]) => key(row, col)));
     for (let row = 0; row < ROWS; row += 1) {
       for (let col = 0; col < COLS; col += 1) {
-        if (!this.isRevealed(row, col) && !this.isFlagged(row, col)) return [row, col];
+        if (!this.isRevealed(row, col) && !this.isFlagged(row, col) && !proven.has(key(row, col))) return [row, col];
       }
     }
     return null;
   }
 
-  /** Guidance ask: the instruction names the engine's cell, or null when every covered cell is flagged. */
+  /** Guidance ask: the instruction names the engine's cell, or null when no unflagged cell is safe to name. */
   ask(lang: Locale): Ask | null {
     const cell = this.targetCell();
     if (!cell) return null;
