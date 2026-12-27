@@ -108,16 +108,17 @@ export class MinesDriver {
     return true;
   }
 
-  personFlag(id: string): void {
+  personFlag(id: string): boolean {
     const cell = cellOf(id, "mines_cell");
-    if (!cell || this.over()) return;
+    if (!cell || this.over()) return false;
     const [row, col] = [cell[0] - 1, cell[1] - 1];
-    if (this.isRevealed(row, col)) return;
+    if (this.isRevealed(row, col)) return false;
     if (this.isFlagged(row, col)) {
       this.pos.flags = this.pos.flags.filter(([r, c]) => r !== row || c !== col);
     } else {
       this.pos.flags = [...this.pos.flags, [row, col]];
     }
+    return true;
   }
 
   private isRevealed(row: number, col: number): boolean {
