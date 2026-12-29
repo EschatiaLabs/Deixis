@@ -123,10 +123,9 @@ def test_box_record_matches_the_synth_box_shape():
 
 def test_mix_files_load_with_the_brief_weights():
     assert train_data.load_mix(TRAIN_DIR / "mix.games-sft.yaml") == {
-        "deixis_games2": 0.55,
+        "deixis_games2": 0.63,
         "deixis_games2_box": 0.12,
         "deixis_games2_neg": 0.10,
-        "deixis_games": 0.08,
         "deixis_synth2": 0.10,
         "deixis_synth2_neg": 0.05,
     }
