@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3](https://github.com/EschatiaLabs/Deixis/compare/v0.1.2...v0.1.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **bench:** reject duplicate prediction IDs in score commands ([#132](https://github.com/EschatiaLabs/Deixis/issues/132)) ([bd5f98a](https://github.com/EschatiaLabs/Deixis/commit/bd5f98a16275ccbaf1ad350d86d2f1a50db467cc)), closes [#129](https://github.com/EschatiaLabs/Deixis/issues/129)
+* **mines:** ignore player flags in hint solver ([#127](https://github.com/EschatiaLabs/Deixis/issues/127)) ([b657e28](https://github.com/EschatiaLabs/Deixis/commit/b657e289d3534d019074fdc8bce5b1b93f79de3f))
+
 ## [0.1.2](https://github.com/EschatiaLabs/Deixis/compare/v0.1.1...v0.1.2) (2026-12-27)
 
 
