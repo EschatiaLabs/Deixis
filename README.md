@@ -36,6 +36,8 @@ Japanese, Korean or Chinese, and it answers with one JSON object on a 0 to 1,000
 | Refusal | Go ahead and click src (the entry was hidden) | `{"not_found": true}` |
 
 > Want to support us? For sponsorship inquiries: **[founders@eschatialabs.com](mailto:founders@eschatialabs.com?subject=Sponsorship%20inquiry%3A%20Deixis)**. We also accept GPU sponsorships.
+>
+> CI supported by [Offstage Cloud](https://offstage.cloud).
 
 ## Models
 
