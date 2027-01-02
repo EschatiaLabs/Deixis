@@ -24,7 +24,7 @@ The demo is a Vite app:
 cd demo && pnpm install && pnpm dev
 ```
 
-The demo accepts `lang=en`, `lang=tr` or `lang=de` in its hash route (for example, `#/game/fourrow?mode=guide&lang=de`). Selecting a language updates that URL in place, preserving the game mode and other parameters.
+The demo accepts `lang=en`, `lang=tr`, `lang=de`, `lang=ja`, `lang=ko` or `lang=zh` in its hash route (for example, `#/game/fourrow?mode=guide&lang=de`). Selecting a language updates that URL in place, preserving the game mode and other parameters.
 
 ## Before you open a pull request
 

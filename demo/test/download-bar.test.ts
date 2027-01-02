@@ -14,6 +14,9 @@ test.each([
   ["en", "Downloading the browser model"],
   ["tr", "Tarayıcı modeli indiriliyor"],
   ["de", "Browser-Modell wird geladen"],
+  ["ja", "ブラウザー用モデルをダウンロード中"],
+  ["ko", "브라우저 모델 다운로드 중"],
+  ["zh", "正在下载浏览器模型"],
 ])("names the download progress bar in %s", (lang, name) => {
   vi.stubGlobal("location", { hash: `#/?lang=${lang}` });
   vi.stubGlobal("localStorage", { getItem: () => null });

@@ -60,7 +60,7 @@ def check(base_url: str) -> None:
                     page.evaluate(
                         "window.originalBoardDocument = document.querySelector('iframe').contentDocument"
                     )
-                    for lang in ("tr", "de", "en"):
+                    for lang in ("tr", "de", "ja", "ko", "zh", "en"):
                         page.locator("header [role=group]").get_by_role("button", name=lang, exact=True).click()
                         expect(board.locator("html")).to_have_attribute("lang", lang)
                         strings = json.loads((LOCALES / f"{lang}.json").read_text(encoding="utf-8"))[game]

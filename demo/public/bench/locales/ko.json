@@ -1,0 +1,55 @@
+{
+  "fourrow": {
+    "game_name": "Fourfall",
+    "rules": "열에 디스크를 떨어뜨리세요. 같은 색 네 개를 잇는 쪽이 이깁니다.",
+    "to_move": "차례: {player}",
+    "player_1": "빨강",
+    "player_2": "노랑",
+    "wins": "{player} 승리",
+    "draw": "무승부",
+    "moves": "수: {n}",
+    "drop_col": "{col}번 열에 디스크 떨어뜨리기",
+    "cell": "{col}열 {row}행"
+  },
+  "sticks": {
+    "game_name": "Stickrows",
+    "rules": "막대를 클릭하면 그 막대와 오른쪽의 모든 막대를 가져갑니다. 마지막 막대를 가져가는 쪽이 이깁니다.",
+    "to_move": "차례: {player}",
+    "player_1": "플레이어 1",
+    "player_2": "플레이어 2",
+    "wins": "{player} 승리",
+    "draw": "무승부",
+    "moves": "수: {n}",
+    "row_label": "{row}번째 줄",
+    "row": "{row}번째 줄",
+    "stick": "{row}번째 줄 {stick}번째 막대",
+    "left": "{n}개 남음"
+  },
+  "three": {
+    "game_name": "Threefold",
+    "rules": "격자에 자신의 표시를 놓으세요. 세 개를 연속으로 놓는 쪽이 이깁니다.",
+    "to_move": "차례: {player}",
+    "player_1": "X",
+    "player_2": "O",
+    "wins": "{player} 승리",
+    "draw": "무승부",
+    "moves": "수: {n}",
+    "cell": "{row}행 {col}열"
+  },
+  "mines": {
+    "game_name": "Minefield",
+    "rules": "지뢰를 밟지 않고 칸을 여세요. 숫자는 옆 칸의 지뢰 수입니다.",
+    "status_play": "진행 중",
+    "status_won": "클리어",
+    "status_lost": "지뢰를 밟음",
+    "moves": "수: {n}",
+    "mines_left": "남은 지뢰: {n}",
+    "timer": "시간: {t}",
+    "restart": "새 게임",
+    "row": "{row}행",
+    "cell_covered": "{row}행 {col}열, 덮임",
+    "cell_flag": "{row}행 {col}열, 깃발",
+    "cell_open": "{row}행 {col}열, {n}",
+    "cell_clear": "{row}행 {col}열, 빈칸"
+  }
+}

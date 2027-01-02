@@ -1,0 +1,55 @@
+{
+  "fourrow": {
+    "game_name": "Fourfall",
+    "rules": "列にディスクを落とす。同じ色を4つ並べれば勝ち。",
+    "to_move": "手番: {player}",
+    "player_1": "赤",
+    "player_2": "黄",
+    "wins": "{player}の勝利",
+    "draw": "引き分け",
+    "moves": "手数: {n}",
+    "drop_col": "{col}列目にディスクを落とす",
+    "cell": "{col}列{row}段"
+  },
+  "sticks": {
+    "game_name": "Stickrows",
+    "rules": "棒をクリックすると、その棒と右側のすべての棒を取る。最後の棒を取った方が勝ち。",
+    "to_move": "手番: {player}",
+    "player_1": "プレイヤー1",
+    "player_2": "プレイヤー2",
+    "wins": "{player}の勝利",
+    "draw": "引き分け",
+    "moves": "手数: {n}",
+    "row_label": "{row}行目",
+    "row": "{row}行目",
+    "stick": "{row}行目の{stick}本目の棒",
+    "left": "残り{n}本"
+  },
+  "three": {
+    "game_name": "Threefold",
+    "rules": "グリッドに自分のマークを置く。3つ並べれば勝ち。",
+    "to_move": "手番: {player}",
+    "player_1": "X",
+    "player_2": "O",
+    "wins": "{player}の勝利",
+    "draw": "引き分け",
+    "moves": "手数: {n}",
+    "cell": "{row}行{col}列"
+  },
+  "mines": {
+    "game_name": "Minefield",
+    "rules": "地雷を踏まずにマスを開ける。数字は隣の地雷の数。",
+    "status_play": "進行中",
+    "status_won": "クリア",
+    "status_lost": "地雷を踏んだ",
+    "moves": "手数: {n}",
+    "mines_left": "残り地雷: {n}",
+    "timer": "時間: {t}",
+    "restart": "新しいゲーム",
+    "row": "{row}行目",
+    "cell_covered": "{row}行{col}列、未開放",
+    "cell_flag": "{row}行{col}列、旗あり",
+    "cell_open": "{row}行{col}列、{n}",
+    "cell_clear": "{row}行{col}列、空"
+  }
+}

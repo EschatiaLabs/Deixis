@@ -12,7 +12,7 @@ import { CreditsPage } from "../pages/CreditsPage";
 function LangSwitcher() {
   const { lang, setLang, t } = useI18n();
   return (
-    <div className="flex items-center rounded-full border border-line p-0.5" role="group" aria-label={t("nav.language")}>
+    <div className="flex items-center rounded-full border border-line p-0.5 max-sm:grid max-sm:grid-cols-3 max-sm:rounded-2xl max-[360px]:order-last max-[360px]:w-full max-[360px]:grid-cols-6" role="group" aria-label={t("nav.language")}>
       {LANGS.map((code) => (
         <button
           key={code}
@@ -62,7 +62,7 @@ function Header() {
             </a>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 max-[360px]:w-full max-[360px]:flex-wrap max-[360px]:justify-end">
           <ModelControl compact />
           <LangSwitcher />
           <SettingsMenu />
