@@ -7,7 +7,7 @@
 <p align="center">
 <a href="https://deixisai.com"><img src="https://img.shields.io/badge/Site-deixisai.com-1f3a5f" alt="Site"></a>
 <a href="https://demo.deixisai.com"><img src="https://img.shields.io/badge/Demo-demo.deixisai.com-1f3a5f" alt="Demo"></a>
-<a href="https://deixisai.com/research"><img src="https://img.shields.io/badge/Paper-ICAIIC%202027%20submission-555" alt="Paper"></a>
+<a href="https://deixisai.com/research"><img src="https://img.shields.io/badge/Paper-ICAIIC%202027%20%28accepted%29-555" alt="Paper"></a>
 <a href="https://huggingface.co/eschatialabs/Deixis-4B"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Models-Deixis-ff9d00" alt="Models"></a>
 <a href="https://huggingface.co/datasets/eschatialabs/DeixisBench"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Benchmark-DeixisBench-ff9d00" alt="Benchmark"></a>
 <a href="#downloads"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmertkayacs%2Fmertkayacs%2Fdata%2Ftotals.json&query=%24.projects.deixis.downloads&label=downloads&color=2ea44f" alt="Downloads across all platforms"></a>
@@ -218,7 +218,7 @@ To take an issue, comment `/claim` on it. The first claim gets it, you can hold 
   title        = {Deixis: Here, There, Nowhere. Small Multilingual Vision-Language Models That Point, Box, Drag, and Refuse},
   author       = {Kaya, Mert and Demirci, Berk},
   year         = {2026},
-  note         = {Submitted to ICAIIC 2027},
+  note         = {Accepted at ICAIIC 2027},
   howpublished = {\url{https://github.com/EschatiaLabs/Deixis}}
 }
 ```
